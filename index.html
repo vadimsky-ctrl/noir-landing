@@ -1,45 +1,48 @@
-<!DOCTYPE html>
-<html lang="ru" data-accent="red">
+<!doctype html>
+<html lang="ru">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Noir VPN: VPN, который не отваливается</title>
-<meta name="description" content="Noir VPN: протокол Reality и 36 вариантов обхода белых списков. Работает у всех операторов и в шатдаунах. Ноды в Германии, Нидерландах и США. 7 дней бесплатно, без карты." />
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-<link rel="canonical" href="https://noirvpn.org/" />
-<link rel="alternate" hreflang="ru" href="https://noirvpn.org/" />
-<link rel="alternate" hreflang="en" href="https://noirvpn.org/en/" />
-<link rel="alternate" hreflang="x-default" href="https://noirvpn.org/" />
-<meta name="theme-color" content="#0B0B0C" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noir VPN — тихий трафик. VPN, который работает, когда всё отваливается</title>
+<meta name="description" content="Noir VPN: протокол Reality, вход в России и выход в Германии, Нидерландах и США, свой обход белых списков мобильного интернета. 7 дней на пробу, 5 устройств, трафик без лимита.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://noirvpn.org/">
+<link rel="alternate" hreflang="ru" href="https://noirvpn.org/">
+<link rel="alternate" hreflang="en" href="https://noirvpn.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://noirvpn.org/">
+<meta name="theme-color" content="#0A0A0B">
+<meta name="color-scheme" content="dark">
 
-<!-- Счётчик посещаемости: свой, на s.noirvpn.org. Данные лежат у нас, а не
-     у Яндекса, и путь /n.js не режется фильтрами блокировщиков. -->
-<script defer src="https://s.noirvpn.org/n.js" data-website-id="624a66b9-528b-448a-b180-92ef67c8d1b8"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noir VPN">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://noirvpn.org/">
+<meta property="og:title" content="Noir VPN — тихий трафик">
+<meta property="og:description" content="VPN, который работает, когда всё отваливается. Reality, обход белых списков, 7 дней на пробу.">
+<meta property="og:image" content="https://noirvpn.org/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Noir VPN — тихий трафик">
+<meta name="twitter:description" content="VPN, который работает, когда всё отваливается. 7 дней на пробу.">
+<meta name="twitter:image" content="https://noirvpn.org/og.jpg">
 
-<!-- Open Graph / Telegram / соцсети -->
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Noir VPN" />
-<meta property="og:locale" content="ru_RU" />
-<meta property="og:locale:alternate" content="en_US" />
-<meta property="og:url" content="https://noirvpn.org/" />
-<meta property="og:title" content="Noir VPN: VPN, который не отваливается" />
-<meta property="og:description" content="Reality и 36 вариантов обхода белых списков. Работает у всех операторов и во всех регионах. 7 дней бесплатно, без карты." />
-<meta property="og:image" content="https://noirvpn.org/og.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Noir VPN: VPN, который не отваливается" />
-<meta name="twitter:description" content="Reality и 36 вариантов обхода белых списков. 7 дней бесплатно, без карты." />
-<meta name="twitter:image" content="https://noirvpn.org/og.png" />
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
-<link rel="apple-touch-icon" href="/icon-180.png" />
+<link rel="preload" href="assets/v3/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/v3/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/v3/noir.css">
+<script>
+  document.documentElement.classList.add('js');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('reduced');
+</script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/noir-landing.css" />
+<!-- Счётчик посещаемости: свой, на s.noirvpn.org. Считает только боевой домен,
+     превью и локальные копии в статистику не попадают (data-domains). -->
+<script defer src="https://s.noirvpn.org/n.js" data-website-id="624a66b9-528b-448a-b180-92ef67c8d1b8" data-domains="noirvpn.org,www.noirvpn.org"></script>
 
 <script type="application/ld+json">
 {
@@ -51,13 +54,10 @@
       "name": "Noir VPN",
       "alternateName": "Noir",
       "url": "https://noirvpn.org/",
-      "logo": "https://noirvpn.org/icon-180.png",
+      "logo": "https://noirvpn.org/icon-512.png",
       "slogan": "Тихий трафик.",
-      "description": "VPN-сервис для пользователей внутри России: протокол Reality, 36 вариантов обхода whitelist-режима мобильного интернета, ноды в Германии, Нидерландах и США. Подключение и оплата через Telegram-бот или личный кабинет на сайте.",
-      "sameAs": [
-        "https://t.me/NoirVPN_bot",
-        "https://t.me/noirvpn_status"
-      ],
+      "description": "VPN-сервис для пользователей внутри России: протокол Reality, вход в России и выход в Германии, Нидерландах и США, свой обход режима белых списков мобильного интернета. Подключение и оплата через Telegram-бот или личный кабинет на сайте.",
+      "sameAs": ["https://t.me/NoirVPN_bot", "https://t.me/noirvpn_status"],
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "customer support",
@@ -71,13 +71,13 @@
       "url": "https://noirvpn.org/",
       "name": "Noir VPN",
       "inLanguage": "ru-RU",
-      "dateModified": "2026-11-02",
+      "dateModified": "2026-12-11",
       "publisher": { "@id": "https://noirvpn.org/#org" }
     },
     {
       "@type": "Product",
       "name": "Noir VPN",
-      "description": "Подписка на VPN с протоколом Reality и обходом whitelist-режима мобильного интернета. Безлимитный трафик, 5 устройств, 50 ГБ обхода белых списков в месяц, ноды в Германии, Нидерландах и США.",
+      "description": "Подписка на VPN с протоколом Reality и обходом режима белых списков мобильного интернета. Трафик без лимита, 5 устройств, 50 ГБ обхода белых списков в месяц, выходы в Германии, Нидерландах и США.",
       "brand": { "@id": "https://noirvpn.org/#org" },
       "offers": {
         "@type": "AggregateOffer",
@@ -94,53 +94,38 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Что такое «обход белых списков»?",
-          "acceptedAnswer": { "@type": "Answer", "text": "В шатдаунах операторы переводят мобильный интернет в whitelist-режим: доступны только «разрешённые» адреса, всё остальное не открывается, включая обычные VPN. Noir маскирует трафик так, что он проходит и в этом режиме. Сейчас в боте 36 вариантов обхода, работают во всех регионах и у всех операторов. Как проверить этот режим у себя и почему в нём отваливается WireGuard, разобрали отдельно: белые списки." }
+          "name": "Что такое белые списки?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Режим, в котором мобильный интернет открывает только разрешённые адреса. Обычные VPN в нём не подключаются. У Noir для этого свой обход: 50 ГБ в месяц входят в подписку, на пробе — 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: белые списки." }
         },
         {
           "@type": "Question",
-          "name": "Почему он «не отваливается», в отличие от других?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Мы держим ноды в трёх странах, мониторим их круглосуточно и меняем заблокированные IP. Клиент Happ сам переключается на рабочий узел по urltest, ты не делаешь ничего." }
+          "name": "Почему Noir не отваливается?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Сначала трафик идёт на вход в России, потом на выход за границей. Входы стоят у разных хостеров, у карточек есть запасные ветки: если вход закрыли, приложение переключается само, а адрес мы меняем на новый. Каждые 15 минут настоящий телефон с российской симкой проверяет, что всё открывается." }
         },
         {
           "@type": "Question",
-          "name": "Это анонимно?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Честный ответ: «полной анонимности» не существует. Мы шифруем трафик и не торгуем данными, но не обещаем того, что технически невозможно. Если тебе где-то гарантируют 100% анонимность, это маркетинг." }
+          "name": "Банки и Госуслуги работают с включённым VPN?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Российские сайты и оплата идут напрямую, мимо туннеля, с твоего обычного адреса. Некоторые приложения проверяют сам факт включённого VPN на телефоне: это маршрутом не обойти, такое приложение может попросить его выключить." }
         },
         {
           "@type": "Question",
-          "name": "Будут ли работать Wildberries, Ozon, Госуслуги?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Да. Российские сервисы идут напрямую через сплит-туннель, даже когда VPN включён: банки и Госуслуги не «видят» зарубежный IP." }
-        },
-        {
-          "@type": "Question",
-          "name": "Как подключиться?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Открой @NoirVPN_bot, забери 7 дней бесплатно и нажми «Подключить». Выбери устройство и приложение (Happ, а на iPhone с российским Apple ID OneXray), и подписка добавится одним нажатием. В OneXray на пробном периоде её добавляют вручную, с включённым ID устройства: бот покажет как. Если Telegram не открывается или не нужен, то же самое можно сделать в личном кабинете на сайте (вход по почте). Нужно другое приложение или роутер: и в боте, и в кабинете есть QR-код и обычная ссылка подписки. Весь путь занимает пару минут." }
-        },
-        {
-          "@type": "Question",
-          "name": "Какое приложение поставить на iPhone?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Если Apple ID российский, ставь OneXray: он бесплатный, есть в российском App Store и принимает подписку Noir целиком, с узлами и правилами маршрутизации. Happ и INCY из российского App Store убрали (INCY в конце октября), поэтому их можно поставить только с Apple ID другой страны. Если Happ или INCY уже стоит на телефоне, пользуйся им и не удаляй: заново из российского App Store его не поставить. Приложения с похожими названиями в российском поиске выпустили другие разработчики, ставить их не стоит. На пробном периоде OneXray принимает подписку только с ID устройства: при добавлении включи «Отправлять идентификатор устройства (HWID)», бот и кабинет покажут шаги." }
+          "name": "Какое приложение ставить?",
+          "acceptedAnswer": { "@type": "Answer", "text": "На Android, Windows, Mac и телевизорах — Happ. На iPhone с российским Apple ID — OneXray: он бесплатный и есть в российском App Store. На пробном периоде в OneXray подписку добавляют вручную, с включённым ID устройства, бот и кабинет покажут шаги. Для роутера и других приложений есть QR-код и обычная ссылка подписки." }
         },
         {
           "@type": "Question",
           "name": "Сколько стоит и нужна ли карта?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Пробные 7 дней: бесплатно и без карты, с лимитом 30 ГБ трафика и 8 ГБ на обход белых списков. Дальше единый тариф 249 ₽ за месяц, 599 ₽ за 3 месяца, 999 ₽ за 6 и 1690 ₽ за год, то есть от 141 ₽/мес на длинном сроке. В подписке 50 ГБ обхода в месяц, можно докупить. Оплата картой РФ, по СБП или криптой; поможет и поддержка @HelpNoir_bot." }
+          "acceptedAnswer": { "@type": "Answer", "text": "249 ₽ за месяц, 599 ₽ за 3 месяца, 999 ₽ за 6 и 1690 ₽ за год. Пробные 7 дней в Telegram бесплатно и без карты, на сайте — за 10 ₽; на пробе 30 ГБ трафика, из них 8 ГБ обхода белых списков. Оплата картой, по СБП или криптой." }
         },
         {
           "@type": "Question",
-          "name": "На каких устройствах работает?",
-          "acceptedAnswer": { "@type": "Answer", "text": "iPhone и iPad, Android, Windows, Mac, Android TV и Apple TV. На Android, Windows, Mac и телевизорах работает Happ (на Mac он ставится файлом, App Store не нужен), на iPhone и iPad приложение зависит от Apple ID, подробности в вопросе выше. Для другого приложения или роутера есть QR-код и обычная ссылка подписки. В одной подписке 5 устройств одновременно, отдельной лицензии на каждое не нужно." }
+          "name": "Telegram не открывается. Как подключиться?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Через личный кабинет на сайте: вход по почте, тот же доступ, те же страны и скорость. Бот для этого не нужен." }
         },
         {
           "@type": "Question",
-          "name": "Чем Reality лучше WireGuard и OpenVPN?",
-          "acceptedAnswer": { "@type": "Answer", "text": "WireGuard и OpenVPN узнаются по сигнатуре пакетов: DPI видит, что это VPN, и режет его целиком. Reality вместо этого притворяется обычным TLS-соединением с настоящим сайтом и не требует домена-прокладки, поэтому блокировать его «по типу трафика» нечем. Поэтому в РФ живут Reality и VLESS, а WireGuard-сервисы отваливаются первыми." }
-        },
-        {
-          "@type": "Question",
-          "name": "Будет ли работать во время отключения мобильного интернета?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Да, для этого и сделаны 36 вариантов обхода. В шатдаун оператор оставляет доступ только к «разрешённым» адресам, и Noir проходит в этом режиме тоже. По Wi-Fi при этом всё работает как обычно, ограничение касается только мобильной сети." }
+          "name": "Это анонимно?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Честно: полной анонимности не существует. Мы шифруем трафик и не торгуем данными, но не обещаем того, что технически невозможно." }
         }
       ]
     }
@@ -150,551 +135,235 @@
 </head>
 <body>
 
-<!-- ============================ NAV ============================ -->
+<!-- Сигнал: единственная красная точка на странице. Её водит noir.js по якорям сцен. -->
+<div class="signal" id="signal" aria-hidden="true"><i></i></div>
+
 <header class="nav" id="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="#top" aria-label="Noir VPN">noir<span class="dot">.</span><span class="vpn">VPN</span></a>
-    <nav class="nav-links">
-      <a href="#how">Как работает</a>
-      <a href="#features">Возможности</a>
-      <a href="#locations">Локации</a>
-      <a href="#pricing">Тариф</a>
-      <a href="#faq">Вопросы</a>
-    </nav>
-    <div class="nav-cta">
-      <span class="nav-status"><span class="live"></span>все ноды в норме</span>
-      <div class="lang" role="group" aria-label="Язык / Language">
-        <span class="lang-on" aria-current="true">RU</span>
-        <a href="/en/" hreflang="en" lang="en" data-lang-to="en">EN</a>
-      </div>
-      <button class="btn btn-primary" type="button" data-cta>Попробовать VPN</button>
-      <button class="nav-burger" id="burger" aria-label="Меню"><i></i><i></i><i></i></button>
-    </div>
+  <a class="nav-logo" href="#top" aria-label="Noir — наверх">
+    <svg viewBox="0 0 284.6 141.64" aria-hidden="true"><g transform="translate(0 140.14)"><path d="M0 0V-100H43A43 43 0 0 1 86 -57V0H68V-57A25 25 0 0 0 18 -57V0Z M100 -50A50 51.5 0 1 0 200 -50A50 51.5 0 1 0 100 -50ZM119.08 -50A30.92 32.42 0 1 1 180.92 -50A30.92 32.42 0 1 1 119.08 -50Z M213 -100H231V0H213Z M243 0V-62A38 38 0 0 1 281 -100H284.6V-82H281A20 20 0 0 0 261 -62V0Z"/><path d="M210.48 -128.62A11.52 11.52 0 1 0 233.52 -128.62A11.52 11.52 0 1 0 210.48 -128.62Z"/></g></svg>
+  </a>
+  <nav class="nav-links" aria-label="Разделы">
+    <a href="#how">Как устроено</a>
+    <a href="#price">Тариф</a>
+    <a href="#faq">Вопросы</a>
+  </nav>
+  <div class="nav-end">
+    <a class="nav-lang" href="/en/" hreflang="en" lang="en" data-lang-to="en">EN</a>
+    <button type="button" class="btn btn-s" data-cta>Попробовать</button>
   </div>
 </header>
 
-<div class="scrim" id="scrim"></div>
-<nav class="drawer" id="drawer">
-  <a href="#how">Как работает</a>
-  <a href="#features">Возможности</a>
-  <a href="#locations">Локации</a>
-  <a href="#pricing">Тариф</a>
-  <a href="#faq">Вопросы</a>
-  <button class="btn btn-primary" type="button" data-cta>Попробовать VPN</button>
-  <div class="lang drawer-lang" role="group" aria-label="Язык / Language">
-    <span class="lang-on" aria-current="true">RU</span>
-    <a href="/en/" hreflang="en" lang="en" data-lang-to="en">EN</a>
-  </div>
-</nav>
+<main>
 
-<span id="top"></span>
-
-<!-- ============================ HERO ============================ -->
-<section class="hero">
-  <div class="hero-atmos">
-    <div class="hero-grid"></div>
-    <div class="hero-glow"></div>
-    <div class="hero-glow left"></div>
-  </div>
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <span class="eyebrow">Reality · 36 обходов белых списков</span>
-      <h1>VPN, который <em>не&nbsp;отваливается</em></h1>
-      <p class="hero-sub">Протокол Reality и 36 вариантов обхода whitelist-режима: у всех операторов, во всех регионах. Без карты, подключение за&nbsp;пару&nbsp;минут.</p>
-      <div class="hero-cta">
-        <button class="btn btn-primary btn-lg" type="button" data-cta>Попробовать VPN</button>
-        <a class="btn btn-ghost btn-lg" href="#how">Как это работает</a>
+  <!-- 1. ЗНАК. Строчная n — вход в тоннель. Прокрутка уводит камеру внутрь. -->
+  <section class="scene hero" id="top" data-scene="hero" style="--len:2.6">
+    <div class="stage">
+      <div class="hero-photo" aria-hidden="true">
+        <img src="assets/v3/img/tunnel.webp" alt="" width="1536" height="1024" decoding="async" fetchpriority="low">
       </div>
-
-      <div class="hero-trust">
-        <span>Безлимит трафика</span>
-        <span>5 устройств</span>
-        <span>до 300 Мбит/с</span>
-        <span>3 локации: DE · NL · US</span>
-      </div>
-      <p class="hero-note">7 дней на пробу · 8 ГБ обхода белых списков · без привязки</p>
-    </div>
-
-    <!-- phone / Telegram bot mock -->
-    <div class="device-col">
-      <div class="phone">
-        <div class="phone-notch"></div>
-        <div class="phone-screen">
-          <div class="tg-head">
-            <span class="tg-ava"><span class="arrow-n" style="--s:30px"><span class="gn">n</span><svg class="streak" viewBox="0 0 240 230" fill="none" stroke-linecap="round"><path d="M-6 168 L96 70" stroke="var(--accent)" stroke-width="6" opacity=".5"/><path d="M2 196 L120 78" stroke="var(--accent)" stroke-width="5" opacity=".34"/><path d="M22 216 L142 96" stroke="var(--accent)" stroke-width="4" opacity=".22"/></svg><svg class="arrow" viewBox="0 0 240 230" fill="none" stroke="var(--accent)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M66 178 L182 58"/><path d="M138 58 L182 58 L182 104"/></svg></span></span>
-            <div class="meta">
-              <div class="nm">Noir VPN
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#54a9eb"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="st">bot · отвечает сразу</div>
-            </div>
-          </div>
-          <div class="tg-body">
-            <div class="tg-cover"><img src="/assets/cat-welcome.jpg" alt="Обложка бота Noir: кот в худи noir." /></div>
-            <div class="tg-bubble">
-              Привет. Это <b>Noir</b>.<br/>
-              VPN с Reality и 36 обходами белых списков. Работает там, где другие отваливаются.<br/>
-              <span class="mono">7 дней · 8 ГБ обхода · 5 устройств · без карты</span>
-              <div class="tg-time">13:47</div>
-            </div>
-            <div class="tg-btn">
-              <div class="tg-key">
-                <svg class="k" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                Подключить
-              </div>
-              <div class="tg-key sec">QR и ссылка</div>
-            </div>
-          </div>
-        </div>
-        <div class="phone-status"><span class="live"></span>подключено · DE · 142 Мбит/с</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ FACT BAND ============================ -->
-<div class="band">
-  <div class="wrap band-inner">
-    <div class="band-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/></svg>
-      <span>Reality <span class="mono">XTLS-Vision</span></span>
-    </div>
-    <div class="band-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-      <span>3 локации · мониторинг 24/7 · ротация IP</span>
-    </div>
-    <div class="band-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>
-      <span>Приложение под устройство · <span class="mono">пара минут</span></span>
-    </div>
-    <div class="band-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>
-      <span>Публичный канал <span class="mono">@noirvpn_status</span></span>
-    </div>
-  </div>
-</div>
-
-<!-- ============================ PROBLEM ============================ -->
-<section class="section problem">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Знакомо?</span>
-      <h2 class="title">Главная боль рынка: VPN, которые молчат в нужный момент</h2>
-    </div>
-    <div class="pain-grid">
-      <div class="pain reveal">
-        <div class="ix">01</div>
-        <h3>Отваливается на ровном месте</h3>
-        <p>Заблокировали IP, и ты сидишь без связи, пока кто-то «починит». Чаще всего никогда.</p>
-      </div>
-      <div class="pain reveal">
-        <div class="ix">02</div>
-        <h3>Мёртв в шатдаунах</h3>
-        <p>Включается whitelist-режим мобильного интернета, и обычный VPN перестаёт открываться вообще.</p>
-      </div>
-      <div class="pain reveal">
-        <div class="ix">03</div>
-        <h3>Обещают то, чего не бывает</h3>
-        <p>«100% анонимность», «не логируем ничего»: маркетинг, за которым нельзя проверить ни строчки.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="rule"></div>
-
-<!-- ============================ HOW IT WORKS ============================ -->
-<section class="section" id="how">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Как это работает</span>
-      <h2 class="title">Три шага, и ты в сети</h2>
-      <p class="lead">Подключиться можно в Telegram-боте или в личном кабинете на сайте, как удобнее. Анкет нет: выбираешь устройство, ставишь приложение, подписка добавляется одним нажатием.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="num">1</div>
-        <h3>Забери пробный</h3>
-        <p>Открой <span class="accent">@NoirVPN_bot</span> и нажми «7 дней бесплатно». 8 ГБ обхода белых списков, 5 устройств, без карты.</p>
-        <div class="tag">/start → /trial</div>
-      </div>
-      <div class="step reveal">
-        <div class="num">2</div>
-        <h3>Добавь в приложение</h3>
-        <p>Нажми «Подключить», выбери устройство и приложение: Happ, а на iPhone с российским Apple ID OneXray. Подписка добавится одним нажатием, а если нужен ручной шаг (OneXray на пробном периоде), бот его покажет.</p>
-        <div class="tag">один тап · авто-импорт</div>
-      </div>
-      <div class="step reveal">
-        <div class="num">3</div>
-        <h3>Подключено</h3>
-        <p>Включи VPN в приложении. Заблокировали IP? Happ сам возьмёт рабочий узел и переключит без твоего участия.</p>
-        <div class="tag">urltest · auto-failover</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="rule"></div>
-
-<!-- ============================ FEATURES ============================ -->
-<section class="section" id="features">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Возможности</span>
-      <h2 class="title">Сделано, чтобы держать соединение</h2>
-      <p class="lead">Один акцент: надёжность. Всё остальное подчинено тому, чтобы канал не падал и работал там, где остальные сдаются.</p>
-    </div>
-    <div class="feat-grid reveal">
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>Протокол Reality</h3>
-        <p>VLESS + Reality + Vision на Xray-core. Трафик неотличим от обычного TLS к реальному сайту, нечего блокировать по сигнатуре.</p>
-        <div class="more">XTLS-Vision · без домена-прокладки</div>
-      </div>
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h6m4 0h6M4 7h16M4 17h16"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></div>
-        <h3>Обход белых списков</h3>
-        <p>36 вариантов обхода whitelist-режима: когда оператор оставляет доступ только к «разрешённым» адресам. Работают во всех регионах и у всех операторов.</p>
-        <div class="more">36 вариаций · все операторы · все регионы</div>
-      </div>
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-        <h3>Не падает</h3>
-        <p>Multi-layer, быстрая ротация IP и мониторинг 24/7. Заблокировали ноду? Меняем за минуты, ты этого не замечаешь.</p>
-        <div class="more">auto-failover · мониторинг</div>
-      </div>
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-        <h3>Безлимит и скорость</h3>
-        <p>Без лимита трафика, до 300 Мбит/с на канале ноды. YouTube 4K без буферизации, загрузки без потолка.</p>
-        <div class="more">YouTube 4K · без шейпинга</div>
-      </div>
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="2" width="9" height="15" rx="2"/><rect x="14" y="8" width="6" height="14" rx="2"/><path d="M9 4.5h1"/></svg></div>
-        <h3>5 устройств</h3>
-        <p>Телефон, ноут, планшет, ТВ: одна подписка на всех. Можно поделиться с близкими.</p>
-        <div class="more">iOS · Android · десктоп · TV</div>
-      </div>
-      <div class="feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3v6a6 6 0 006 6 6 6 0 016 6v0M18 3v6a6 6 0 01-6 6"/><circle cx="6" cy="3" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="3" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="21" r="1.6" fill="currentColor" stroke="none"/></svg></div>
-        <h3>Сплит-туннель</h3>
-        <p>Wildberries, Ozon, Госуслуги и банки открываются с включённым VPN, российские сервисы идут напрямую.</p>
-        <div class="more">selective routing · RU напрямую</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ LOCATIONS ============================ -->
-<section class="section locations" id="locations">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Локации</span>
-      <h2 class="title">Три локации. И 36 обходов белых списков.</h2>
-      <p class="lead">Германия, Нидерланды, США. Не сто стран на бумаге, а направления, за которыми мы реально следим.</p>
-    </div>
-    <div class="loc-grid">
-      <div class="loc reveal">
-        <div class="loc-top">
-          <span class="loc-flag"><img src="/assets/flag-de.webp" alt="Германия" /></span>
-          <div><div class="nm">Германия <span class="nx">основная</span></div><div class="code">noir-de · Frankfurt</div></div>
-        </div>
-        <div class="loc-meta">
-          <span class="stat">пинг из МСК <b>~40 мс</b></span>
-          <span class="loc-status"><span class="live"></span>в норме</span>
-        </div>
-      </div>
-      <div class="loc reveal">
-        <div class="loc-top">
-          <span class="loc-flag"><img src="/assets/flag-nl.png" alt="Нидерланды" /></span>
-          <div><div class="nm">Нидерланды <span class="nx">резервная</span></div><div class="code">noir-nl · Rotterdam</div></div>
-        </div>
-        <div class="loc-meta">
-          <span class="stat">пинг из МСК <b>~49 мс</b></span>
-          <span class="loc-status"><span class="live"></span>в норме</span>
-        </div>
-      </div>
-      <div class="loc reveal">
-        <div class="loc-top">
-          <span class="loc-flag"><img src="/assets/flag-us.webp" alt="США" /></span>
-          <div><div class="nm">США <span class="nx">для сервисов</span></div><div class="code">noir-us · Dallas</div></div>
-        </div>
-        <div class="loc-meta">
-          <span class="stat">пинг из МСК <b>~153 мс</b></span>
-          <span class="loc-status"><span class="live"></span>в норме</span>
+      <svg class="hero-svg" aria-hidden="true" preserveAspectRatio="none">
+        <path class="hero-veil" fill-rule="evenodd"/>
+        <path class="hero-n"/>
+      </svg>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="hero-slot" aria-hidden="true"><svg viewBox="0 0 70 80"><path d="M0 80V0H35A35 35 0 0 1 70 35V80H53V35A18 18 0 0 0 17 35V80Z"/><circle cx="35" cy="39.5" r="9"/></svg></div>
+        <h1 class="h1">Тихий трафик.</h1>
+        <p class="lead">VPN, который работает, когда всё остальное отваливается.</p>
+        <div class="cta-row">
+          <button type="button" class="btn" data-cta>Попробовать 7 дней</button>
+          <span class="cta-note">на сайте или в Telegram</span>
         </div>
       </div>
     </div>
-    <div class="bypass reveal">
-      <img class="bypass-img" src="/assets/cat-paws.jpg" alt="" loading="lazy" />
-      <div class="bypass-body">
-        <div class="bypass-num">36</div>
-        <div class="bypass-txt">
-          <h3>вариантов обхода белых списков</h3>
-          <p>Работают во всех регионах и у всех операторов. Если один вариант прикрыли, бот выдаёт соседний, соединение не теряется.</p>
-          <div class="bypass-tag">wl-01 … wl-36 · все операторы · все регионы</div>
+  </section>
+
+  <!-- 2. ШУМ. Снаружи блокировки, внутри — сигнал, который проходит. -->
+  <section class="scene noise" id="reality" data-scene="noise" style="--len:2.6">
+    <div class="stage">
+      <div class="noise-field" aria-hidden="true"></div>
+      <div class="noise-copy">
+        <h2 class="h2 noise-a">Снаружи — шум.</h2>
+        <h2 class="h2 noise-b">Внутри — сигнал.</h2>
+        <div class="noise-sub">
+          <span class="label">Reality · XTLS-Vision</span>
+          <p class="lead">Для фильтров Noir выглядит как обычное защищённое соединение с настоящим сайтом. Сигнатуры VPN в нём нет.</p>
         </div>
       </div>
     </div>
-    <p class="loc-foot reveal">Happ сам выбирает быстрый узел по <span class="accent">urltest</span>, тебе не нужно ничего переключать вручную.</p>
-  </div>
-</section>
+  </section>
 
-<!-- ============================ COMPARISON ============================ -->
-<section class="section compare" id="compare">
+  <!-- 3. БЕЛЫЕ СПИСКИ. Вышка, один красный огонь — точка садится в него. -->
+  <section class="scene tower" id="whitelists" data-scene="tower" style="--len:2.2">
+    <div class="stage">
+      <picture class="tower-photo" aria-hidden="true">
+        <source media="(orientation: portrait)" srcset="assets/v3/img/tower-v.webp" type="image/webp">
+        <source media="(orientation: portrait)" srcset="assets/v3/img/tower-v.jpg">
+        <source srcset="assets/v3/img/tower-h.webp" type="image/webp">
+        <img src="assets/v3/img/tower-h.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
+      </picture>
+      <div class="tower-ping" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="tower-copy">
+        <span class="label">Белые списки</span>
+        <h2 class="h2">Интернет урезали.<br>А связь есть.</h2>
+        <p class="lead">Когда на мобильном интернете открыто только разрешённое, обычные VPN замолкают. У Noir для этого свой обход: 50&nbsp;ГБ в месяц уже в подписке.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. КАК УСТРОЕНО. Вход в России → выход за границей. Вход гаснет — точка уходит вторым путём. -->
+  <section class="scene route" id="how" data-scene="route" style="--len:3.4">
+    <div class="stage">
+      <div class="route-head">
+        <span class="label">Как устроено</span>
+        <h2 class="h2">Один путь гаснет.<br>Второй уже ждёт.</h2>
+      </div>
+      <div class="route-map" aria-hidden="true">
+        <svg class="route-svg" preserveAspectRatio="none">
+          <path class="rt-base rt-p1"/><path class="rt-base rt-p2"/>
+          <path class="rt-lit rt-l1"/><path class="rt-lit rt-l2"/>
+        </svg>
+        <div class="node" data-node="you"><s></s><span><b>Ты</b></span></div>
+        <div class="node" data-node="e1"><s></s><span><b>Вход 1</b><i>Россия</i></span></div>
+        <div class="node" data-node="e2"><s></s><span><b>Вход 2</b><i>Россия</i></span></div>
+        <div class="node" data-node="exit"><s></s><span><b>Выход</b><i>DE · NL · US</i></span></div>
+        <div class="node" data-node="net"><s></s><span><b>Интернет</b></span></div>
+      </div>
+      <div class="route-say" aria-live="off">
+        <p data-say="0">Сначала — вход в России.</p>
+        <p data-say="1">Потом — выход в Европе или США.</p>
+        <p data-say="2">Вход закрыли.</p>
+        <p data-say="3">Приложение уже на втором. Само.</p>
+        <p data-say="4" class="route-final">Входы стоят у разных хостеров, у карточек есть запасные ветки, а закрытый адрес мы меняем на новый.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ПРОВЕРКА. Настоящий телефон, настоящая симка, каждые 15 минут. -->
+  <section class="scene check" id="check" data-scene="check" style="--len:2">
+    <div class="stage">
+      <div class="check-ring" aria-hidden="true">
+        <svg viewBox="0 0 200 200"><circle class="ck-base" cx="100" cy="100" r="92"/><circle class="ck-lit" cx="100" cy="100" r="92"/></svg>
+        <div class="check-clock"><span class="ck-t">15:00</span><span class="ck-ok">всё открывается</span></div>
+      </div>
+      <div class="check-copy">
+        <span class="label">Проверка</span>
+        <h2 class="h2">Каждые<br>15 минут.</h2>
+        <p class="lead">Настоящий телефон с российской симкой подключается к Noir — по Wi‑Fi и по мобильной сети — и проверяет, что всё открывается. Как у тебя.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ВСЁ ВКЛЮЧЕНО. Четыре факта, ни одного лишнего. -->
+  <section class="block all" id="all" data-scene="all">
+    <div class="wrap">
+      <h2 class="h2 reveal">Всё, что нужно.<br><span class="dim">Ничего лишнего.</span></h2>
+      <div class="tiles">
+        <article class="tile reveal"><div class="big">∞</div><h3>Трафик без лимита</h3></article>
+        <article class="tile reveal"><div class="big">5</div><h3>устройств в одной подписке</h3></article>
+        <article class="tile reveal"><div class="big">3</div><h3>страны: Германия, Нидерланды, США</h3></article>
+        <article class="tile reveal"><div class="big">RU</div><h3>Российское — напрямую, мимо туннеля</h3></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ТАРИФ. Точка показывает выбранный срок. -->
+  <section class="block price" id="price" data-scene="price">
+    <div class="wrap">
+      <span class="label reveal">Тариф</span>
+      <h2 class="h2 reveal">Одна подписка.<br>Всё включено.</h2>
+      <div class="plan reveal">
+        <div class="seg" role="radiogroup" aria-label="Срок подписки">
+          <button type="button" role="radio" aria-checked="true" data-m="1" data-total="249" data-per="249"><span class="seg-dot"></span>1 мес</button>
+          <button type="button" role="radio" aria-checked="false" data-m="3" data-total="599" data-per="200" data-off="−20 %"><span class="seg-dot"></span>3 мес</button>
+          <button type="button" role="radio" aria-checked="false" data-m="6" data-total="999" data-per="167" data-off="−33 %"><span class="seg-dot"></span>6 мес</button>
+          <button type="button" role="radio" aria-checked="false" data-m="12" data-total="1690" data-per="141" data-off="−43 %"><span class="seg-dot"></span>12 мес</button>
+        </div>
+        <div class="plan-price"><span class="pp-num">249</span><span class="pp-cur">₽ / мес</span></div>
+        <p class="plan-total"><span class="pt-sum">249 ₽ за месяц</span><span class="pt-off"></span></p>
+        <ul class="plan-inc">
+          <li>Трафик без лимита</li>
+          <li>5 устройств</li>
+          <li>Германия · Нидерланды · США</li>
+          <li>50 ГБ обхода белых списков в месяц</li>
+        </ul>
+        <button type="button" class="btn" data-cta>Попробовать 7 дней</button>
+        <p class="plan-note">Оплата картой, по СБП или криптой. Обход можно докупить.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ТРИ ШАГА. -->
+  <section class="block steps" id="start" data-scene="steps">
+    <div class="wrap">
+      <h2 class="h2 reveal">Пара минут —<br>и ты в сети.</h2>
+      <ol class="step-list">
+        <li class="reveal"><span class="n">1</span><h3>Открой Noir</h3><p>В Telegram-боте или в личном кабинете на сайте.</p></li>
+        <li class="reveal"><span class="n">2</span><h3>Нажми «Подключить»</h3><p>Выбери устройство — подписка сама добавится в приложение.</p></li>
+        <li class="reveal"><span class="n">3</span><h3>Включи</h3><p>Дальше Noir держит связь сам.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 9. ВОПРОСЫ. Текст совпадает с FAQPage в JSON-LD: правишь здесь — правь и там. -->
+  <section class="block faq" id="faq" data-scene="faq">
+    <div class="wrap">
+      <h2 class="h2 reveal">Вопросы.</h2>
+      <div class="qa">
+        <details><summary>Что такое белые списки?</summary><p>Режим, в котором мобильный интернет открывает только разрешённые адреса. Обычные VPN в нём не подключаются. У Noir для этого свой обход: 50 ГБ в месяц входят в подписку, на пробе — 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: <a href="belye-spiski/">белые списки</a>.</p></details>
+        <details><summary>Почему Noir не отваливается?</summary><p>Сначала трафик идёт на вход в России, потом на выход за границей. Входы стоят у разных хостеров, у карточек есть запасные ветки: если вход закрыли, приложение переключается само, а адрес мы меняем на новый. Каждые 15 минут настоящий телефон с российской симкой проверяет, что всё открывается.</p></details>
+        <details><summary>Банки и Госуслуги работают с включённым VPN?</summary><p>Российские сайты и оплата идут напрямую, мимо туннеля, с твоего обычного адреса. Некоторые приложения проверяют сам факт включённого VPN на телефоне: это маршрутом не обойти, такое приложение может попросить его выключить.</p></details>
+        <details><summary>Какое приложение ставить?</summary><p>На Android, Windows, Mac и телевизорах — Happ. На iPhone с российским Apple ID — OneXray: он бесплатный и есть в российском App Store. На пробном периоде в OneXray подписку добавляют вручную, с включённым ID устройства, бот и кабинет покажут шаги. Для роутера и других приложений есть QR-код и обычная ссылка подписки.</p></details>
+        <details><summary>Сколько стоит и нужна ли карта?</summary><p>249 ₽ за месяц, 599 ₽ за 3 месяца, 999 ₽ за 6 и 1690 ₽ за год. Пробные 7 дней в Telegram бесплатно и без карты, на сайте — за 10 ₽; на пробе 30 ГБ трафика, из них 8 ГБ обхода белых списков. Оплата картой, по СБП или криптой.</p></details>
+        <details><summary>Telegram не открывается. Как подключиться?</summary><p>Через личный кабинет на сайте: вход по почте, тот же доступ, те же страны и скорость. Бот для этого не нужен.</p></details>
+        <details><summary>Это анонимно?</summary><p>Честно: полной анонимности не существует. Мы шифруем трафик и не торгуем данными, но не обещаем того, что технически невозможно.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. ДОМОЙ. Точка возвращается в знак. -->
+  <section class="block final" id="go" data-scene="final">
+    <div class="wrap">
+      <div class="final-mark" aria-hidden="true"><svg viewBox="0 0 70 80"><path d="M0 80V0H35A35 35 0 0 1 70 35V80H53V35A18 18 0 0 0 17 35V80Z"/><circle cx="35" cy="39.5" r="9"/></svg></div>
+      <h2 class="h1">Тихий трафик.</h2>
+      <p class="lead">7 дней на пробу. В Telegram или на сайте.</p>
+      <button type="button" class="btn" data-cta>Попробовать 7 дней</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Сравнение</span>
-      <h2 class="title">Не все VPN-боты одинаковые</h2>
-      <p class="lead">Удобство Telegram-бота, но с современным протоколом, авто-переключением нод и маршрутизацией под РФ. Того, чего обычно нет ни у массовых ботов, ни у зарубежных сервисов.</p>
-    </div>
-    <div class="reveal" style="overflow-x:auto">
-      <table class="ctable">
-        <thead>
-          <tr>
-            <th class="feat-name"></th>
-            <th class="us col-us-head"><span class="us-brand">noir<span class="dot">.</span></span></th>
-            <th>VPN-бот в Telegram</th>
-            <th>Зарубежный VPN</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="feat-name">Протокол</td>
-            <td class="us" data-th="Noir"><span class="ok">Reality</span> · XTLS-Vision</td>
-            <td data-th="VPN-бот">Часто Shadowsocks / VLESS без Reality</td>
-            <td data-th="Зарубежный">WireGuard · OpenVPN</td>
-          </tr>
-          <tr>
-            <td class="feat-name">Маскировка под обычный TLS</td>
-            <td class="us" data-th="Noir"><span class="ok">Да</span>, нет домена-прокладки</td>
-            <td data-th="VPN-бот">Редко</td>
-            <td data-th="Зарубежный"><span class="no">Детектится DPI</span></td>
-          </tr>
-          <tr>
-            <td class="feat-name">Работа в whitelist-режиме</td>
-            <td class="us" data-th="Noir"><span class="ok">Да</span>, 36 вариантов</td>
-            <td data-th="VPN-бот">Как повезёт</td>
-            <td data-th="Зарубежный"><span class="no">Нет</span></td>
-          </tr>
-          <tr>
-            <td class="feat-name">Заблокировали IP ноды</td>
-            <td class="us" data-th="Noir">Авто-failover по urltest</td>
-            <td data-th="VPN-бот">Меняют вручную, ждёшь</td>
-            <td data-th="Зарубежный">Переключаешь сервер сам</td>
-          </tr>
-          <tr>
-            <td class="feat-name">Банки, Госуслуги, Wildberries</td>
-            <td class="us" data-th="Noir">Сплит-туннель, идут напрямую</td>
-            <td data-th="VPN-бот">Обычно весь трафик в туннеле</td>
-            <td data-th="Зарубежный"><span class="no">Зарубежный IP всё ломает</span></td>
-          </tr>
-          <tr>
-            <td class="feat-name">Подключение</td>
-            <td class="us" data-th="Noir">«Подключить» → авто-импорт в приложение</td>
-            <td data-th="VPN-бот">Ручной импорт конфига</td>
-            <td data-th="Зарубежный">Своё приложение, выбор сервера</td>
-          </tr>
-          <tr>
-            <td class="feat-name">Кто за сервисом</td>
-            <td class="us" data-th="Noir">Публичный канал · @noirvpn_status</td>
-            <td data-th="VPN-бот">Чаще аноним-реселлер</td>
-            <td data-th="Зарубежный">Зарубежное юрлицо</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ PRICING ============================ -->
-<section class="section pricing" id="pricing">
-  <div class="pglow"></div>
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <span class="eyebrow" style="justify-content:center">Тариф</span>
-      <h2 class="title">Одна подписка. Всё включено.</h2>
-      <p class="lead" style="margin-left:auto;margin-right:auto">Без пакетов трафика и доплат за устройства. Чем дольше срок, тем дешевле месяц.</p>
-    </div>
-    <div class="price-card reveal">
-      <span class="price-trial"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block"></span>7 дней бесплатно · 8 ГБ обхода · без карты</span>
-      <div class="price-amount">
-        <span class="num">249&nbsp;₽</span>
-        <span class="per">/ мес</span>
-      </div>
-      <p class="price-sub">Единый тариф Noir: безлимит трафика, 5 устройств, все локации и 50 ГБ обхода белых списков в месяц (можно докупить). На длинном сроке месяц выходит дешевле, вплоть до 141 ₽.</p>
-      <div class="price-terms">
-        <div class="term"><b>1 мес</b><span class="pv">249 ₽</span><i>249 ₽/мес</i></div>
-        <div class="term"><b>3 мес</b><span class="pv">599 ₽</span><i>200 ₽/мес</i></div>
-        <div class="term"><b>6 мес</b><span class="pv">999 ₽</span><i>167 ₽/мес</i></div>
-        <div class="term best"><b>12 мес</b><span class="pv">1690 ₽</span><i>141 ₽/мес · −43%</i></div>
-      </div>
-      <ul class="price-incl">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> Безлимитный трафик</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> До 300 Мбит/с</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> 5 устройств</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> 36 обходов · 50 ГБ/мес</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> 3 локации: DE · NL · US</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4 4 10-10"/></svg> Реферал: +7 дней другу</li>
-      </ul>
-      <div class="price-cta">
-        <button class="btn btn-primary btn-lg" type="button" data-cta>Оформить подписку</button>
-      </div>
-      <p class="price-foot">Оплата картой РФ, по СБП или криптой: и в боте, и на сайте. Вопросы по оплате: @HelpNoir_bot.</p>
-    </div>
-  </div>
-</section>
-
-<div class="rule"></div>
-
-<!-- ============================ FAQ ============================ -->
-<section class="section" id="faq">
-  <div class="wrap">
-    <div class="section-head center reveal">
-      <span class="eyebrow" style="justify-content:center">Вопросы</span>
-      <h2 class="title">Часто спрашивают</h2>
-    </div>
-    <div class="faq-list reveal">
-      <div class="faq-item">
-        <button class="faq-q">Что такое «обход белых списков»?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">В шатдаунах операторы переводят мобильный интернет в whitelist-режим: доступны только «разрешённые» адреса, всё остальное не открывается, включая обычные VPN. Noir маскирует трафик так, что он проходит и в этом режиме. Сейчас в боте 36 вариантов обхода, работают во всех регионах и у всех операторов. Как проверить этот режим у себя и почему в нём отваливается WireGuard, разобрали отдельно: <a href="/belye-spiski/">белые списки</a>.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Почему он «не отваливается», в отличие от других?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Мы держим ноды в трёх странах, мониторим их круглосуточно и меняем заблокированные IP. Клиент Happ сам переключается на рабочий узел по <span class="mono">urltest</span>, ты не делаешь ничего.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Это анонимно?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Честный ответ: «полной анонимности» не существует. Мы шифруем трафик и не торгуем данными, но не обещаем того, что технически невозможно. Если тебе где-то гарантируют 100% анонимность, это маркетинг.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Будут ли работать Wildberries, Ozon, Госуслуги?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Да. Российские сервисы идут напрямую через сплит-туннель, даже когда VPN включён: банки и Госуслуги не «видят» зарубежный IP.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Как подключиться?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Открой <span class="mono">@NoirVPN_bot</span>, забери 7 дней бесплатно и нажми «Подключить». Выбери устройство и приложение (Happ, а на iPhone с российским Apple ID OneXray), и подписка добавится одним нажатием. В OneXray на пробном периоде её добавляют вручную, с включённым ID устройства: бот покажет как. Если Telegram не открывается или не нужен, то же самое можно сделать в личном кабинете на сайте (вход по почте). Нужно другое приложение или роутер: и в боте, и в кабинете есть QR-код и обычная ссылка подписки. Весь путь занимает пару минут.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Какое приложение поставить на iPhone?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Если Apple ID российский, ставь OneXray: он бесплатный, есть в российском App Store и принимает подписку Noir целиком, с узлами и правилами маршрутизации. Happ и INCY из российского App Store убрали (INCY в конце октября), поэтому их можно поставить только с Apple ID другой страны. Если Happ или INCY уже стоит на телефоне, пользуйся им и не удаляй: заново из российского App Store его не поставить. Приложения с похожими названиями в российском поиске выпустили другие разработчики, ставить их не стоит. На пробном периоде OneXray принимает подписку только с ID устройства: при добавлении включи «Отправлять идентификатор устройства (HWID)», бот и кабинет покажут шаги.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Сколько стоит и нужна ли карта?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Пробные 7 дней: бесплатно и без карты, с лимитом 30 ГБ трафика и 8 ГБ на обход белых списков. Дальше единый тариф 249 ₽ за месяц, 599 ₽ за 3 месяца, 999 ₽ за 6 и 1690 ₽ за год, то есть от 141 ₽/мес на длинном сроке. В подписке 50 ГБ обхода в месяц, можно докупить. Оплата картой РФ, по СБП или криптой; поможет и поддержка <span class="mono">@HelpNoir_bot</span>.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">На каких устройствах работает?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">iPhone и iPad, Android, Windows, Mac, Android TV и Apple TV. На Android, Windows, Mac и телевизорах работает Happ (на Mac он ставится файлом, App Store не нужен), на iPhone и iPad приложение зависит от Apple ID, подробности в вопросе выше. Для другого приложения или роутера есть QR-код и обычная ссылка подписки. В одной подписке 5 устройств одновременно, отдельной лицензии на каждое не нужно.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Чем Reality лучше WireGuard и OpenVPN?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">WireGuard и OpenVPN узнаются по сигнатуре пакетов: DPI видит, что это VPN, и режет его целиком. Reality вместо этого притворяется обычным TLS-соединением с настоящим сайтом и не требует домена-прокладки, поэтому блокировать его «по типу трафика» нечем. Поэтому в РФ живут Reality и VLESS, а WireGuard-сервисы отваливаются первыми.</div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q">Будет ли работать во время отключения мобильного интернета?<span class="ic"></span></button>
-        <div class="faq-a"><div class="faq-a-inner">Да, для этого и сделаны 36 вариантов обхода. В шатдаун оператор оставляет доступ только к «разрешённым» адресам, и Noir проходит в этом режиме тоже. По Wi-Fi при этом всё работает как обычно, ограничение касается только мобильной сети.</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ FINAL CTA ============================ -->
-<section class="section final">
-  <div class="final-bg"><img src="/assets/cat-lamp.jpg" alt="" loading="lazy" /></div>
-  <div class="fglow"></div>
-  <div class="wrap">
-    <h2 class="reveal">Тихий трафик.<br/>Который не замолкает.</h2>
-    <p class="reveal">Семь дней на пробу: на сайте или в Telegram, как удобнее. Без анкет, подключение за пару минут.</p>
-    <div class="hero-cta reveal">
-      <button class="btn btn-primary btn-lg" type="button" data-cta>Попробовать VPN</button>
-    </div>
-    <p class="price-foot reveal" style="margin-top:18px">7 дней · 8 ГБ обхода · 5 устройств · без карты</p>
-  </div>
-</section>
-
-<!-- ============================ FOOTER ============================ -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="#top">noir<span class="dot">.</span><span class="vpn">VPN</span></a>
-        <p>VPN с протоколом Reality и 36 вариантами обхода белых списков. Работает там, где другие отваливаются.</p>
-        <div class="tag">Тихий трафик.</div>
-      </div>
-      <div class="foot-col">
-        <h4>Продукт</h4>
-        <a href="#how">Как работает</a>
-        <a href="#features">Возможности</a>
-        <a href="#locations">Локации</a>
-        <a href="#pricing">Тариф</a>
-      </div>
-      <div class="foot-col">
-        <h4>Telegram</h4>
-        <a href="https://t.me/NoirVPN_bot?start=lp" target="_blank" rel="noopener">Бот @NoirVPN_bot</a>
-        <a href="https://id.heynoir.com/?from=lp">Личный кабинет</a>
-        <a href="https://t.me/noirvpn_status" target="_blank" rel="noopener">Канал @noirvpn_status</a>
-        <a href="https://t.me/HelpNoir_bot" target="_blank" rel="noopener">Поддержка @HelpNoir_bot</a>
-      </div>
-      <div class="foot-col">
-        <h4>Материалы</h4>
-        <a href="/belye-spiski/">Белые списки</a>
-        <a href="#compare">Сравнение</a>
-        <a href="#faq">Частые вопросы</a>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span class="cp">© 2026 Noir · noirvpn.org</span>
-      <div class="legal">
-        <a href="https://t.me/NoirVPN_bot?start=lp" target="_blank" rel="noopener">Telegram</a>
-        <a href="#top">Наверх</a>
-      </div>
-    </div>
-    <p class="foot-disc">Noir не предоставляет анонимность и не предназначен для противоправных действий. Сервис обеспечивает шифрование трафика и доступ к интернет-ресурсам. «До 300 Мбит/с» означает пропускную способность канала ноды, а не гарантированный минимум на всём маршруте.</p>
+    <nav class="foot-links" aria-label="Ссылки">
+      <a href="https://t.me/NoirVPN_bot?start=lp" target="_blank" rel="noopener">Бот @NoirVPN_bot</a>
+      <a href="https://id.heynoir.com/?from=lp">Личный кабинет</a>
+      <a href="https://t.me/noirvpn_status" target="_blank" rel="noopener">Канал @noirvpn_status</a>
+      <a href="https://t.me/HelpNoir_bot" target="_blank" rel="noopener">Поддержка @HelpNoir_bot</a>
+      <a href="belye-spiski/">Белые списки</a>
+      <a href="/en/" hreflang="en" lang="en" data-lang-to="en">English</a>
+    </nav>
+    <p class="foot-legal">Noir шифрует трафик и даёт доступ к интернет-ресурсам. Сервис не обещает анонимность и не предназначен для противоправных действий.</p>
+    <p class="foot-c">© 2026 Noir · noirvpn.org</p>
   </div>
 </footer>
 
-<!-- ============================ ВЫБОР ПУТИ ============================ -->
+<!-- Выбор пути: все кнопки «Попробовать» открывают эту шторку. Без JS ссылки ведут прямо в бота. -->
 <div class="pick-scrim" id="pick-scrim" hidden></div>
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-title" hidden>
-  <button class="pick-x" id="pick-close" type="button" aria-label="Закрыть">&times;</button>
-  <h3 id="pick-title">Как удобнее подключиться?</h3>
-  <p class="pick-sub">Доступ, локации и скорость одинаковые. Разница только в том, где вы им управляете.</p>
-
+  <button class="pick-x" id="pick-close" type="button" aria-label="Закрыть">×</button>
+  <h3 id="pick-title">Где удобнее?</h3>
+  <p class="pick-sub">Доступ, страны и скорость одинаковые. Разница только в том, где ты им управляешь.</p>
   <a class="pick-opt primary" href="https://id.heynoir.com/?from=lp">
-    <span class="pick-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span>
-    <span class="pick-tx">
-      <b>Оформить здесь, на сайте</b>
-      <i>Telegram не нужен. Вход по почте, 7 дней на пробу за 10 ₽</i>
-    </span>
-    <span class="pick-go">→</span>
+    <b>На сайте</b><i>Telegram не нужен. Вход по почте, 7 дней за 10 ₽</i><span>→</span>
   </a>
-
   <a class="pick-opt" href="https://t.me/NoirVPN_bot?start=lp" target="_blank" rel="noopener">
-    <span class="pick-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3c.3-1.3-.5-1.8-1.3-1.5L3.3 9.6c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4 10.4-6.6c.5-.3.9-.1.6.2l-8.4 7.6-.3 4.6c.5 0 .7-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-13.9z"/></svg></span>
-    <span class="pick-tx">
-      <b>Перейти в Telegram-бота</b>
-      <i>Если Telegram у вас уже открывается: 7 дней бесплатно, без карты</i>
-    </span>
-    <span class="pick-go">→</span>
+    <b>В Telegram</b><i>7 дней бесплатно, без карты</i><span>→</span>
   </a>
-
-  <p class="pick-foot">Оплата картой РФ, по СБП или криптой. Вопросы: <a href="https://t.me/HelpNoir_bot" target="_blank" rel="noopener">@HelpNoir_bot</a>.</p>
+  <p class="pick-foot">Вопросы — <a href="https://t.me/HelpNoir_bot" target="_blank" rel="noopener">@HelpNoir_bot</a></p>
 </div>
 
-<!-- ============================ STICKY MOBILE CTA ============================ -->
-<button class="mcta" id="mcta" type="button" data-cta aria-label="Попробовать Noir">
-  <span class="ic">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
-  </span>
-  <span class="tx">
-    <b>Попробовать VPN</b>
-    <i>на сайте или в Telegram</i>
-  </span>
-  <span class="go">Начать</span>
-</button>
-
-<script src="/noir-landing.js"></script>
-<script src="/noir-analytics.js"></script>
+<script src="noir-analytics.js"></script>
+<script src="assets/v3/noir.js"></script>
 </body>
 </html>
