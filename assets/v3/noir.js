@@ -306,7 +306,7 @@
   function priceScene(el) {
     var btns = $$('.seg button', el), num = $('.pp-num', el), sum = $('.pt-sum', el), off = $('.pt-off', el);
     var WORD = { 1: 'за месяц', 3: 'за 3 месяца', 6: 'за 6 месяцев', 12: 'за год' };
-    var cur = btns[0], anchor = null, shown = 249, tween = 0;
+    var cur = btns[0], anchor = null, shown = 249, tween = 0, jumped = false;
 
     function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
     function select(b, focus) {
@@ -314,7 +314,7 @@
       cur.setAttribute('aria-checked', 'false'); cur.tabIndex = -1;
       b.setAttribute('aria-checked', 'true'); b.tabIndex = 0;
       if (focus) b.focus();
-      cur = b;
+      cur = b; jumped = true;
       var to = +b.getAttribute('data-per'), from = shown, t0 = performance.now();
       sum.textContent = fmt(+b.getAttribute('data-total')) + ' ₽ ' + WORD[b.getAttribute('data-m')];
       off.textContent = b.getAttribute('data-off') || '';
@@ -340,7 +340,8 @@
     });
     function read() { anchor = $('.seg-dot', cur).getBoundingClientRect(); }
     function update() {
-      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.6, o: 1, glide: .16 };
+      var j = jumped; jumped = false;
+      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.6, o: 1, glide: .16, jump: j };
     }
     return { el: el, read: read, update: update, flow: true };
   }
@@ -364,7 +365,9 @@
       if (!S.init || S.o < .02) {
         S.ox = S.oy = 0; S.init = true;
         if (S.o < .02) S.r = t.r * .35;
-      } else if (owner !== S.owner || Math.abs(t.x - S.px) + Math.abs(t.y - S.py) > 48) {
+      } else if (owner !== S.owner || t.jump) {
+        // перелёт только при смене сцены или явном скачке (выбор срока): внутри сцены точка
+        // держится цели без запаздывания, даже на быстрой прокрутке
         S.ox = S.x - t.x; S.oy = S.y - t.y;
       }
       S.px = t.x; S.py = t.y;
