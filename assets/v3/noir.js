@@ -6,10 +6,10 @@
  * по кругу проверки → индикатор тарифа → обратно в знак.
  *
  * Каждая сцена: measure() на ресайз, read(rect) — только чтение геометрии,
- * update(p, rect, now) — только запись стилей; возвращает цель точки {x, y, r, o}
- * в координатах окна или null. Точкой владеет сцена, через которую проходит
- * середина экрана. Смена владельца или скачок цели превращаются в смещение,
- * которое гаснет за ~0,2 с: точка перелетает, а не телепортируется.
+ * update(p, rect, top, now, e, rawP) — только запись стилей; возвращает цель точки {x, y, r, o}
+ * в координатах окна (и двойника в координатах сцены) или null. Точкой владеет сцена,
+ * через которую проходит середина экрана. Смена владельца или скачок цели превращаются
+ * в смещение, которое гаснет за ~0,2 с: точка перелетает, а не телепортируется.
  */
 (function () {
   'use strict';
@@ -27,63 +27,104 @@
 
   var W = window.innerWidth, H = window.innerHeight;
   var scenes = [];
+  var portraitQ = window.matchMedia('(orientation: portrait)');
+  function cssVar(name, dflt) { return (getComputedStyle(root).getPropertyValue(name) || '').trim() || dflt; }
+  // какой кадр выбрал <picture>: по фактическому файлу, а не по догадке об ориентации
+  // большое фото декодируется заранее, пока страница стоит, а не в первый кадр, где оно видно
+  function predecode(img) {
+    function go() { measureAll(true); if (img.decode) img.decode().then(null, function () {}); }
+    if (img.complete && img.naturalWidth) setTimeout(go, 0);
+    img.addEventListener('load', go);
+  }
+  function pickV(img, vName, hName) {
+    var src = img.currentSrc || '';
+    if (src.indexOf(hName) >= 0) return false;
+    if (src.indexOf(vName) >= 0) return true;
+    return portraitQ.matches;
+  }
 
-  /* ================= сцена 1: знак → тоннель ================= */
+  /* ================= сцена 1: знак → тоннель =================
+     Знак и завеса рисуются на холсте: один заливочный проход на кадр вместо пересборки
+     полноэкранного SVG. В покое виден векторный знак из разметки — чёткий на любом экране. */
   function heroScene(el) {
-    var stage = $('.stage', el), svg = $('.hero-svg', el);
-    var veil = $('.hero-veil', el), npath = $('.hero-n', el);
+    var stage = $('.stage', el), cv = $('.hero-cv', el), ctx = cv.getContext('2d');
     var photo = $('.hero-photo', el), img = $('img', photo), shade = $('.hero-shade', el);
-    var slot = $('.hero-slot', el), fade = $$('.h1, .lead, .cta-row', el);
-    var IW = 1536, IH = 1024, LX = .4999, LY = .6031;          // красный огонь в конце тоннеля
-    var sw = 0, sh = 0, rest = { x: 0, y: 0, u: 1 }, cover = 1, svgOn = true, ready = false;
+    var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), fade = $$('.h1, .lead, .cta-row', el);
+    var NIGHT = cssVar('--night', '#0A0A0B'), PAPER = cssVar('--paper', '#F2F1EE');
+    var IW = 1440, IH = 2580, LX = .5008, LY = .4994;          // красный огонь в конце тоннеля
+    var sw = 0, sh = 0, dpr = 1, rest = { x: 0, y: 0, u: 1 }, cover = 1;
+    var cvOn = false, moving = null, ready = false, last = { x: 0, y: 0, k: 0 };
 
     function measure() {
       sw = stage.clientWidth; sh = stage.clientHeight;
-      svg.setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var bw = Math.round(sw * dpr), bh = Math.round(sh * dpr);
+      if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+      last.k = 0;
       var sr = stage.getBoundingClientRect(), r = slot.getBoundingClientRect();
       rest = { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height * 39.5 / 80, u: r.height / 80 };
+      var v = pickV(img, 'tunnel-v', 'tunnel-h');
+      IW = img.naturalWidth || (v ? 1440 : 2880); IH = img.naturalHeight || (v ? 2580 : 1607);
+      LX = v ? .5008 : .5009; LY = v ? .4994 : .5;
       cover = Math.max(sw / IW, sh / IH);
       img.style.width = f1(IW * cover) + 'px';
       img.style.height = f1(IH * cover) + 'px';
     }
 
-    function update(p, r, top) {
+    function draw(cx, cy, k) {
+      function X(x) { return cx + (x - 35) * k; }
+      function Y(y) { return cy + (y - 39.5) * k; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, sw, sh);
+      // завеса: весь экран, кроме арки знака (чётно-нечётная заливка)
+      ctx.beginPath();
+      ctx.rect(-2, -2, sw + 4, sh + 4);
+      ctx.moveTo(X(17), Y(80)); ctx.lineTo(X(17), Y(35));
+      ctx.arc(X(35), Y(35), 18 * k, Math.PI, 2 * Math.PI, false);
+      ctx.lineTo(X(53), Y(80)); ctx.closePath();
+      ctx.fillStyle = NIGHT; ctx.fill('evenodd');
+      // знак n: M0 80V0H35A35 35 0 0 1 70 35V80H53V35A18 18 0 0 0 17 35V80Z
+      ctx.beginPath();
+      ctx.moveTo(X(0), Y(80)); ctx.lineTo(X(0), Y(0)); ctx.lineTo(X(35), Y(0));
+      ctx.arc(X(35), Y(35), 35 * k, -Math.PI / 2, 0, false);
+      ctx.lineTo(X(70), Y(80)); ctx.lineTo(X(53), Y(80)); ctx.lineTo(X(53), Y(35));
+      ctx.arc(X(35), Y(35), 18 * k, 0, Math.PI, true);
+      ctx.lineTo(X(17), Y(80)); ctx.closePath();
+      ctx.fillStyle = PAPER; ctx.fill();
+    }
+
+    function update(p, r, top, now, e, raw) {
       var z = inout(ss(.03, .62, p));
       var Smax = Math.max(sw, sh) / (18 * rest.u) * 2.6;
       var S = Math.exp(Math.log(Smax) * z);
       var k = rest.u * S;
       var cx = lerp(rest.x, sw / 2, z), cy = lerp(rest.y, sh / 2, z);
-      function X(x) { return f1(cx + (x - 35) * k); }
-      function Y(y) { return f1(cy + (y - 39.5) * k); }
 
-      var show = z < .996;
-      if (show !== svgOn) { svg.style.display = show ? '' : 'none'; svgOn = show; }
-      if (show) {
-        var a35 = f1(35 * k), a18 = f1(18 * k);
-        npath.setAttribute('d', 'M' + X(0) + ' ' + Y(80) + 'V' + Y(0) + 'H' + X(35) +
-          'A' + a35 + ' ' + a35 + ' 0 0 1 ' + X(70) + ' ' + Y(35) + 'V' + Y(80) + 'H' + X(53) + 'V' + Y(35) +
-          'A' + a18 + ' ' + a18 + ' 0 0 0 ' + X(17) + ' ' + Y(35) + 'V' + Y(80) + 'Z');
-        veil.setAttribute('d', 'M-2 -2H' + (sw + 2) + 'V' + (sh + 2) + 'H-2Z M' + X(17) + ' ' + Y(80) + 'V' + Y(35) +
-          'A' + a18 + ' ' + a18 + ' 0 0 1 ' + X(53) + ' ' + Y(35) + 'V' + Y(80) + 'Z');
-      }
+      var mv = z > 0;
+      if (mv !== moving) { el.classList.toggle('hero-moving', mv); moving = mv; }
+      var show = mv && z < .996;
+      if (show !== cvOn) { cv.style.visibility = show ? 'visible' : 'hidden'; cvOn = show; }
+      if (show && (cx !== last.x || cy !== last.y || k !== last.k)) { draw(cx, cy, k); last.x = cx; last.y = cy; last.k = k; }
 
       // тоннель за аркой: огонь в конце тоннеля всегда под точкой, камера едет внутрь
-      var kz = lerp(.62, 1.45, ss(.03, .5, p)) + .38 * ss(.5, 1, p);
-      photo.style.opacity = ss(.05, .3, p);
+      var kz = lerp(.7, 1.16, ss(.03, .5, p)) + .16 * ss(.5, 1, p);
+      // не ноль: слой фото готовится заранее, иначе на Android первый показ фото даёт рывок
+      photo.style.opacity = Math.max(.003, ss(.05, .3, p));
       img.style.transform = 'translate3d(' + f1(cx - LX * IW * cover * kz) + 'px,' + f1(cy - LY * IH * cover * kz) + 'px,0) scale(' + kz.toFixed(4) + ')';
-      shade.style.opacity = ss(.74, .97, p);
+      shade.style.opacity = ss(.7, .9, p);
 
       var co = 1 - ss(0, .1, p), cyo = -40 * ss(0, .16, p);
       for (var i = 0; i < fade.length; i++) {
         fade[i].style.opacity = co;
-        fade[i].style.transform = 'translateY(' + f1(cyo * (1 + i * .35)) + 'px)';
+        fade[i].style.transform = 'translate3d(0,' + f1(cyo * (1 + i * .35)) + 'px,0)';
         fade[i].style.pointerEvents = co < .2 ? 'none' : '';
       }
 
       if (!ready) { ready = true; root.classList.add('hero-ready'); }
       // в конце сцены экран чёрный: точка остаётся в центре окна, пока сцена уезжает
-      return { x: r.left + cx, y: (p >= 1 ? 0 : top) + cy, r: lerp(9 * rest.u, 6, ss(.02, .42, p)), o: 1, glide: .12 };
+      return { x: r.left + cx, y: (raw >= 1 ? 0 : top) + cy, r: lerp(9 * rest.u, 6, ss(.02, .42, p)), o: 1, glide: .12, twin: z === 0 ? dotEl : null };
     }
+    predecode(img);
     return { el: el, stage: stage, measure: measure, update: update };
   }
 
@@ -95,14 +136,14 @@
       'нет сети', 'шатдаун', 'RST', 'сайт недоступен', 'VPN отключён', 'packet loss', 'фильтр', 'ERR_TIMED_OUT',
       'ошибка соединения', '503', '0 Мбит/с', 'соединение сброшено', 'SNI', 'throttling', 'WireGuard ✕', 'OpenVPN ✕',
       'доступ ограничен', 'handshake failed', 'no route to host', 'ERR_QUIC_PROTOCOL_ERROR', '1 Кбит/с', 'отказано'];
-    var items = [], sw = 0, sh = 0, small = null, bandA = { t: 0, b: 0 }, bandS = { t: 0, b: 0 };
+    var items = [], sw = 0, sh = 0, small = null, bandA = { t: 0, b: 0 }, bandS = { t: 0, b: 0 }, hidden = true;
 
     function build() {
       var seed = 11;
       function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
       field.textContent = '';
       items = [];
-      var n = small ? 26 : 46;
+      var n = small ? 24 : 44;
       for (var i = 0; i < n; i++) {
         var s = document.createElement('span');
         var d = .3 + rnd() * .95;
@@ -111,6 +152,7 @@
         field.appendChild(s);
         items.push({ el: s, u: rnd() * 1.7 - .35, v: .05 + rnd() * .9, d: d, a: .16 + d * .5, ph: rnd() * 6.283, w: 0, h: 0 });
       }
+      hidden = true;
     }
     function measure() {
       sw = stage.clientWidth; sh = stage.clientHeight;
@@ -147,15 +189,17 @@
           it.el.style.transform = 'translate3d(' + f1(x - it.w / 2) + 'px,' + f1(y - it.h / 2) + 'px,0)';
           it.el.style.opacity = (fo * it.a * flick * q).toFixed(3);
         }
-      } else if (items.length && items[0].el.style.opacity !== '0') {
+        hidden = false;
+      } else if (!hidden) {
         for (var j = 0; j < items.length; j++) items[j].el.style.opacity = '0';
+        hidden = true;
       }
       A.style.opacity = oA;
-      A.style.transform = 'translateY(' + f1(lerp(26, -26, ss(.07, .42, p))) + 'px)';
+      A.style.transform = 'translate3d(0,' + f1(lerp(26, -26, ss(.07, .42, p))) + 'px,0)';
       B.style.opacity = oB;
-      B.style.transform = 'translateY(' + f1(lerp(26, 0, ss(.44, .6, p))) + 'px)';
+      B.style.transform = 'translate3d(0,' + f1(lerp(26, 0, ss(.44, .6, p))) + 'px,0)';
       sub.style.opacity = oS;
-      sub.style.transform = 'translateY(' + f1(lerp(18, 0, ss(.6, .76, p))) + 'px)';
+      sub.style.transform = 'translate3d(0,' + f1(lerp(18, 0, ss(.6, .76, p))) + 'px,0)';
       // пока сцена не прилипла, точка держится центра окна: переход из знака без рывка
       return { x: r.left + cx, y: (r.top > 0 ? 0 : top) + cy, r: 6, o: 1 };
     }
@@ -165,37 +209,41 @@
   /* ================= сцена 3: белые списки, вышка ================= */
   function towerScene(el) {
     var stage = $('.stage', el), img = $('.tower-photo img', el), ping = $('.tower-ping', el), copy = $('.tower-copy', el);
+    var twin = $('.twin', el);
     var sw = 0, sh = 0, light = { x: 0, y: 0 };
-    var portraitQ = window.matchMedia('(orientation: portrait)');
 
     function measure() {
       sw = stage.clientWidth; sh = stage.clientHeight;
-      var v = portraitQ.matches;
-      var iw = v ? 1024 : 1672, ih = v ? 1536 : 941, lx = v ? .6633 : .8128, ly = v ? .2949 : .0921;
+      var v = pickV(img, 'tower-v', 'tower-h');
+      var iw = img.naturalWidth || (v ? 1440 : 2880), ih = img.naturalHeight || (v ? 2580 : 1607);
+      var lx = v ? .6810 : .7021, ly = v ? .2512 : .2428;
       var c = Math.max(sw / iw, sh / ih), dw = iw * c, dh = ih * c;
       light = { x: (sw - dw) / 2 + lx * dw, y: (sh - dh) / 2 + ly * dh };
     }
-    function update(p, r, top) {
-      var e = clamp((sh - (r.top)) / sh);              // въезд: 0 — сцена у нижнего края, 1 — прилипла
+    function update(p, r, top, now, e) {
       var s = lerp(1.16, 1, ss(0, 1, (e + p) / 2));
       img.style.transform = 'scale(' + s.toFixed(4) + ')';
       var lx = sw / 2 + (light.x - sw / 2) * s, ly = sh / 2 + (light.y - sh / 2) * s;
       ping.style.opacity = ss(.82, 1, e) * (1 - ss(.9, 1, p));
       ping.style.transform = 'translate3d(' + f1(lx) + 'px,' + f1(ly) + 'px,0)';
       copy.style.opacity = ss(.06, .26, p);
-      copy.style.transform = 'translateY(' + f1(lerp(34, 0, ss(.06, .32, p))) + 'px)';
-      return { x: r.left + lx, y: top + ly, r: lerp(6, 3.2, ss(.5, .95, e)), o: 1 - ss(.62, .96, e), glide: .2 };
+      copy.style.transform = 'translate3d(0,' + f1(lerp(34, 0, ss(.06, .32, p))) + 'px,0)';
+      return { x: r.left + lx, y: top + ly, r: lerp(6, 3.2, ss(.5, .95, e)), o: 1 - ss(.62, .96, e), glide: .2, twin: twin, lx: lx, ly: ly };
     }
+    predecode(img);
     return { el: el, stage: stage, measure: measure, update: update };
   }
 
-  /* ================= сцена 4: как устроено ================= */
+  /* ================= сцена 4: как устроено =================
+     Пути строятся один раз на ресайз. Точки вдоль пути — таблица, посчитанная заранее: вызов
+     getPointAtLength посреди кадра заставлял браузер пересчитывать стили и ронял кадры на телефоне. */
   function routeScene(el) {
-    var stage = $('.stage', el), svg = $('.route-svg', el);
+    var stage = $('.stage', el), map = $('.route-map', el), svgs = $$('.route-svg', el), headEl = $('.route-head', el);
     var b1 = $('.rt-p1', el), b2 = $('.rt-p2', el), l1 = $('.rt-l1', el), l2 = $('.rt-l2', el);
+    var r1 = $('.rt-r1', el), r2 = $('.rt-r2', el), r1in = $('.rt-r1 .rt-rev-in', el), r2in = $('.rt-r2 .rt-rev-in', el);
     var N = {}; $$('.node', el).forEach(function (n) { N[n.getAttribute('data-node')] = n; });
-    var says = $$('.route-say p', el);
-    var sw = 0, sh = 0, P = null, L1 = 1, L2 = 1, at = {}, state = {}, sayOn = -1;
+    var says = $$('.route-say p', el), twin = $('.twin', stage);
+    var sw = 0, sh = 0, P = null, L1 = 1, L2 = 1, at = {}, state = {}, sayOn = -1, wide = false, T1 = null, T2 = null;
 
     function seg(a, b, vertical) {
       if (vertical) { var my = (a[1] + b[1]) / 2; return 'C' + a[0] + ' ' + my + ' ' + b[0] + ' ' + my + ' ' + b[0] + ' ' + b[1]; }
@@ -203,21 +251,58 @@
     }
     function len(d) {
       var t = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      t.setAttribute('d', d); svg.appendChild(t);
-      var l = t.getTotalLength(); svg.removeChild(t); return l;
+      t.setAttribute('d', d); svgs[0].appendChild(t);
+      var l = t.getTotalLength(); svgs[0].removeChild(t); return l;
+    }
+    // таблица точек через каждые ~3 px длины
+    function table(path, L) {
+      var n = Math.max(2, Math.ceil(L / 3)), xs = [], ys = [];
+      for (var i = 0; i <= n; i++) { var q = path.getPointAtLength(L * i / n); xs.push(q.x); ys.push(q.y); }
+      return { n: n, L: L, x: xs, y: ys };
+    }
+    function ptAt(T, d) {
+      var f = clamp(d / T.L) * T.n, i = Math.floor(f);
+      if (i >= T.n) return { x: T.x[T.n], y: T.y[T.n] };
+      var k = f - i;
+      return { x: T.x[i] + (T.x[i + 1] - T.x[i]) * k, y: T.y[i] + (T.y[i + 1] - T.y[i]) * k };
+    }
+    // путь монотонен по своей оси (вниз на телефоне, вправо на ноутбуке): горящая часть до длины d —
+    // ровно то, что лежит до точки d по этой оси. Окно сдвигается, содержимое — встречно и стоит на месте.
+    function reveal(outer, inner, c) {
+      if (wide) {
+        outer.style.transform = 'translate3d(' + f1(c - sw) + 'px,0,0)';
+        inner.style.transform = 'translate3d(' + f1(sw - c) + 'px,0,0)';
+      } else {
+        outer.style.transform = 'translate3d(0,' + f1(c - sh) + 'px,0)';
+        inner.style.transform = 'translate3d(0,' + f1(sh - c) + 'px,0)';
+      }
     }
     function measure() {
       sw = stage.clientWidth; sh = stage.clientHeight;
-      svg.setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
-      var wide = sw >= 860 && sw / sh > 1.05;
+      for (var j = 0; j < svgs.length; j++) svgs[j].setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
+      var sr = stage.getBoundingClientRect();
+      var headB = headEl.getBoundingClientRect().bottom - sr.top;
+      // верх подписи под схемой: самая высокая из строк (финальная — в три строки)
+      var sayT = sh;
+      for (var i = 0; i < says.length; i++) sayT = Math.min(sayT, says[i].getBoundingClientRect().top - sr.top);
+      // широкая схема: ноутбук, а на телефоне боком — иначе узлам не хватает высоты
+      wide = sw / sh > 1.05 && (sw >= 860 || sh < 560);
+      var side;
       if (wide) {
-        var x0 = sw * .1, x1 = sw * .9, ym = sh * .6, dy = Math.min(sh * .14, 120);
+        var x0 = sw * .1, x1 = sw * .9;
+        var room = sayT - headB;
+        var dy = clamp((room - 116) / 2, 26, 120);
+        var ym = Math.max(sh * .6, headB + dy + 58);
+        ym = Math.min(ym, sayT - dy - 58);
         P = { you: [x0, ym], e1: [lerp(x0, x1, .34), ym - dy], e2: [lerp(x0, x1, .34), ym + dy], exit: [lerp(x0, x1, .68), ym], net: [x1, ym] };
+        side = { you: 'b', e1: 't', e2: 'b', exit: 'b', net: 'b' };
       } else {
-        var head = $('.route-head', el).getBoundingClientRect(), sr = stage.getBoundingClientRect();
-        var y0 = head.bottom - sr.top + Math.max(50, sh * .07), y1 = sh - Math.max(180, sh * .235);
+        var y0 = headB + Math.max(50, sh * .07);
+        var y1 = Math.min(sh - Math.max(180, sh * .235), sayT - 40);
+        if (y1 - y0 < 170) y1 = y0 + 170;                  // совсем низкий экран: схема важнее воздуха
         var cx = sw / 2, dx = Math.min(sw * .26, 128);
         P = { you: [cx, y0], e1: [cx - dx, lerp(y0, y1, .34)], e2: [cx + dx, lerp(y0, y1, .34)], exit: [cx, lerp(y0, y1, .68)], net: [cx, y1] };
+        side = { you: 'r', e1: 'l', e2: 'r', exit: 'r', net: 'r' };
       }
       var v = !wide;
       var m = function (pt) { return 'M' + pt[0] + ' ' + pt[1]; };
@@ -226,34 +311,33 @@
       [b1, l1].forEach(function (p) { p.setAttribute('d', d1); });
       [b2, l2].forEach(function (p) { p.setAttribute('d', d2); });
       L1 = b1.getTotalLength(); L2 = b2.getTotalLength();
+      T1 = table(b1, L1); T2 = table(b2, L2);
       at.e1 = len(m(P.you) + seg(P.you, P.e1, v));
       at.e2 = len(m(P.you) + seg(P.you, P.e2, v));
       at.x1 = at.e1 + len(m(P.e1) + seg(P.e1, P.exit, v));
       at.x2 = at.e2 + len(m(P.e2) + seg(P.e2, P.exit, v));
-      l1.style.strokeDasharray = L1 + ' ' + L1;
-      l2.style.strokeDasharray = L2 + ' ' + L2;
-      var side = wide ? { you: 'b', e1: 't', e2: 'b', exit: 'b', net: 'b' } : { you: 'r', e1: 'l', e2: 'r', exit: 'r', net: 'r' };
       for (var k in N) {
         N[k].style.transform = 'translate(' + f1(P[k][0]) + 'px,' + f1(P[k][1]) + 'px)';
         N[k].className = 'node lab-' + side[k];
-        state = {};
       }
+      state = {};
     }
     function set(name, cls, on) {
       var key = name + cls;
       if (state[key] === on) return;
       state[key] = on; N[name].classList.toggle(cls, on);
     }
-    function update(p, r, top) {
-      var e = clamp((sh - r.top) / sh);
+    function update(p, r, top, now, e) {
       var a = inout(ss(.07, .4, p)), fail = ss(.44, .5, p), b = inout(ss(.55, .86, p));
       var d1 = a * L1, d2 = b * L2;
-      var nodesO = ss(.35, .95, e);
-      for (var k in N) N[k].style.opacity = nodesO;
-      b1.style.opacity = b2.style.opacity = nodesO;
-      l1.style.strokeDashoffset = L1 - d1;
-      l1.style.opacity = 1 - fail * .86;
-      l2.style.strokeDashoffset = L2 - d2;
+      var mo = ss(.35, .95, e);
+      if (state.mo !== mo) { state.mo = mo; map.style.opacity = mo; }
+      var q1 = ptAt(T1, d1), q2 = ptAt(T2, d2);
+      var c1 = d1 < .5 ? -10 : (wide ? q1.x : q1.y), c2 = d2 < .5 ? -10 : (wide ? q2.x : q2.y);
+      if (state.c1 !== c1) { state.c1 = c1; reveal(r1, r1in, c1); }
+      if (state.c2 !== c2) { state.c2 = c2; reveal(r2, r2in, c2); }
+      var o1 = 1 - fail * .86;
+      if (state.o1 !== o1) { state.o1 = o1; r1.style.opacity = o1; }
       var dead = fail > .5;
       if (state.dead !== dead) { state.dead = dead; b1.classList.toggle('dead', dead); }
       set('you', 'lit', p > .07);
@@ -270,18 +354,15 @@
       }
 
       // вход закрыли: сигнал гаснет там, где был, и снова рождается у «Ты» на втором пути
-      var pt, o = 1;
-      if (p < .44) pt = b1.getPointAtLength(d1);
-      else if (p < .55) { pt = b1.getPointAtLength(d1); o = 0; }
-      else pt = b2.getPointAtLength(d2);
-      return { x: r.left + pt.x, y: top + pt.y, r: 6, o: o * ss(.5, .9, e), glide: .22 };
+      var pt = p < .55 ? q1 : q2, o = p >= .44 && p < .55 ? 0 : 1;
+      return { x: r.left + pt.x, y: top + pt.y, r: 6, o: o * ss(.5, .9, e), glide: .22, twin: twin, lx: pt.x, ly: pt.y };
     }
     return { el: el, stage: stage, measure: measure, update: update };
   }
 
   /* ================= сцена 5: каждые 15 минут ================= */
   function checkScene(el) {
-    var stage = $('.stage', el), ring = $('.check-ring', el), lit = $('.ck-lit', el), tEl = $('.ck-t', el);
+    var stage = $('.stage', el), ring = $('.check-ring', el), lit = $('.ck-lit', el), tEl = $('.ck-t', el), twin = $('.twin', el);
     var C = 2 * Math.PI * 92, box = { x: 0, y: 0, R: 0 }, txt = '', done = null;
     lit.style.strokeDasharray = C + ' ' + C;
     function measure() {
@@ -297,7 +378,8 @@
       var d = f >= 1;
       if (d !== done) { ring.classList.toggle('done', d); done = d; }
       var th = -Math.PI / 2 + 2 * Math.PI * f;
-      return { x: r.left + box.x + box.R * Math.cos(th), y: top + box.y + box.R * Math.sin(th), r: 6, o: 1, glide: .22 };
+      var lx = box.x + box.R * Math.cos(th), ly = box.y + box.R * Math.sin(th);
+      return { x: r.left + lx, y: top + ly, r: 6, o: 1, glide: .22, twin: twin, lx: lx, ly: ly };
     }
     return { el: el, stage: stage, measure: measure, update: update };
   }
@@ -308,7 +390,7 @@
     var WORD = { 1: 'за месяц', 3: 'за 3 месяца', 6: 'за 6 месяцев', 12: 'за год' };
     var cur = btns[0], anchor = null, shown = 249, tween = 0, jumped = false;
 
-    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
     function select(b, focus) {
       if (b === cur) return;
       cur.setAttribute('aria-checked', 'false'); cur.tabIndex = -1;
@@ -341,55 +423,83 @@
     function read() { anchor = $('.seg-dot', cur).getBoundingClientRect(); }
     function update() {
       var j = jumped; jumped = false;
-      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.6, o: 1, glide: .16, jump: j };
+      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.5, o: 1, glide: .16, jump: j, twin: $('.seg-dot', cur) };
     }
     return { el: el, read: read, update: update, flow: true };
   }
 
   /* ================= финал: точка возвращается в знак ================= */
   function finalScene(el) {
-    var mark = $('.final-mark svg', el), m = null;
+    var mark = $('.final-mark svg', el), dotEl = $('.final-mark .twin-s', el), m = null;
     function read() { m = mark.getBoundingClientRect(); }
-    function update() { return { x: m.left + m.width / 2, y: m.top + m.height * 39.5 / 80, r: 9 * m.height / 80, o: 1, glide: .3 }; }
+    function update() { return { x: m.left + m.width / 2, y: m.top + m.height * 39.5 / 80, r: 9 * m.height / 80, o: 1, glide: .3, twin: dotEl }; }
     return { el: el, read: read, update: update, flow: true, last: true };
   }
 
   function quietScene(el) { return { el: el, update: function () { return null; }, flow: true }; }
 
-  /* ================= сигнал ================= */
-  var sig = $('#signal'), R0 = 64;
-  var S = { x: -300, y: -300, r: 0, o: 0, ox: 0, oy: 0, px: 0, py: 0, owner: null, init: false };
+  /* ================= сигнал =================
+     Точка одна, но живёт в двух телах. В перелёте между сценами её несёт общий слой #signal.
+     Долетев, она садится в «двойника» внутри самой сцены: тот едет вместе с контентом силами
+     браузера, поэтому на телефоне точка не отстаёт от прокрутки ни на кадр. */
+  var sig = $('#signal'), R0 = 64, sigShown = true;
+  var S = { x: -300, y: -300, r: 0, o: 0, ox: 0, oy: 0, owner: null, init: false, tw: null, pos: false, lx: 0, ly: 0 };
+  function twinOff() {
+    if (!S.tw) return;
+    S.tw.classList.remove('twin-on');
+    S.tw.style.opacity = '';
+    S.tw = null;
+  }
   function drive(owner, t, dt) {
     if (t) {
       var to = t.o === undefined ? 1 : t.o;
+      var swap = owner !== S.owner || t.jump;
       if (!S.init || S.o < .02) {
         S.ox = S.oy = 0; S.init = true;
         if (S.o < .02) S.r = t.r * .35;
-      } else if (owner !== S.owner || t.jump) {
+      } else if (swap) {
         // перелёт только при смене сцены или явном скачке (выбор срока): внутри сцены точка
         // держится цели без запаздывания, даже на быстрой прокрутке
         S.ox = S.x - t.x; S.oy = S.y - t.y;
       }
-      S.px = t.x; S.py = t.y;
+      if (S.tw && (swap || t.twin !== S.tw)) twinOff();
       var k = 1 - Math.exp(-dt / (t.glide || .16));
       S.ox -= S.ox * k; S.oy -= S.oy * k;
-      if (Math.abs(S.ox) < .1) S.ox = 0;
-      if (Math.abs(S.oy) < .1) S.oy = 0;
+      var snap = t.twin ? 1 : .1;
+      if (Math.abs(S.ox) < snap) S.ox = 0;
+      if (Math.abs(S.oy) < snap) S.oy = 0;
       S.x = t.x + S.ox; S.y = t.y + S.oy;
       S.r += (t.r - S.r) * (1 - Math.exp(-dt / .14));
       S.o += (to - S.o) * (1 - Math.exp(-dt / .1));
       S.tr = t.r; S.to = to;
+      var pos = t.lx !== undefined;
+      if (!S.tw && t.twin && S.ox === 0 && S.oy === 0 && (pos || (Math.abs(S.r - t.r) < .3 && S.o > .97))) {
+        S.tw = t.twin; S.pos = pos;
+        S.tw.classList.add('twin-on');
+      }
+      if (S.tw && S.pos) { S.lx = t.lx; S.ly = t.ly; }
     } else {
       S.o += (0 - S.o) * (1 - Math.exp(-dt / .1));
       S.to = 0;
+      if (S.tw && S.o < .004) twinOff();
     }
     S.owner = owner;
-    sig.style.transform = 'translate3d(' + f1(S.x) + 'px,' + f1(S.y) + 'px,0) scale(' + (Math.max(0, S.r) / R0).toFixed(4) + ')';
-    sig.style.opacity = S.o < .004 ? 0 : S.o.toFixed(3);
+    if (S.tw) {
+      if (S.pos) S.tw.style.transform = 'translate3d(' + f1(S.lx) + 'px,' + f1(S.ly) + 'px,0) scale(' + (Math.max(0, S.r) / R0).toFixed(4) + ')';
+      S.tw.style.opacity = S.o < .004 ? 0 : S.o.toFixed(3);
+      if (sigShown) { sig.style.opacity = 0; sigShown = false; }
+    } else {
+      sig.style.transform = 'translate3d(' + f1(S.x) + 'px,' + f1(S.y) + 'px,0) scale(' + (Math.max(0, S.r) / R0).toFixed(4) + ')';
+      sig.style.opacity = S.o < .004 ? 0 : S.o.toFixed(3);
+      sigShown = true;
+    }
     return S.ox !== 0 || S.oy !== 0 || Math.abs((S.tr || 0) - S.r) > .05 || Math.abs((S.to || 0) - S.o) > .004;
   }
 
-  /* ================= цикл ================= */
+  /* ================= цикл =================
+     Прогресс сцены не прыгает за пальцем, а догоняет его за ~0,15 с: рваные шаги прокрутки
+     и пропущенные кадры сглаживаются, анимация идёт ровно, как на записи. */
+  var TAU = .16, MAXLAG = .12;
   var raf = 0, last = 0, awakeUntil = 0;
   function wake(ms) {
     var now = performance.now();
@@ -400,7 +510,7 @@
     raf = 0;
     var dt = clamp((now - last) / 1000, .001, .05);
     last = now;
-    var mid = H * .5, owner = null, target = null, live = false;
+    var mid = H * .5, owner = null, target = null, live = false, smoothing = false;
     var rects = [];
     var i, s, r;
     // фаза чтения: вся геометрия до первой записи стилей
@@ -414,15 +524,26 @@
     // фаза записи
     for (i = 0; i < scenes.length; i++) {
       s = scenes[i]; r = rects[i];
-      if (!s.near) continue;
+      if (!s.near) { s.sm = false; continue; }
       var t, top = 0;
       if (s.flow) {
         t = s.update(0, r, 0, now);
       } else {
         var stageH = s.stageH;
         var p = clamp(-r.top / Math.max(1, r.height - stageH));
+        var e = clamp((stageH - r.top) / stageH);
+        if (!s.sm) { s.sp = p; s.se = e; s.sm = true; }
+        else {
+          // сцена не прилипла (едет сама) — догоняем быстро, чтобы она уезжала уже в конечном виде
+          var kk = 1 - Math.exp(-dt / (p <= 0 || p >= 1 ? .05 : TAU));
+          s.sp += (p - s.sp) * kk; s.se += (e - s.se) * kk;
+          if (s.sp < p - MAXLAG) s.sp = p - MAXLAG; else if (s.sp > p + MAXLAG) s.sp = p + MAXLAG;
+          if (Math.abs(p - s.sp) < 2e-4) s.sp = p;
+          if (Math.abs(e - s.se) < 2e-4) s.se = e;
+          if (s.sp !== p || s.se !== e) smoothing = true;
+        }
         top = Math.min(Math.max(r.top, 0), r.bottom - stageH);
-        t = s.update(p, r, top, now);
+        t = s.update(s.sp, r, top, now, s.se, p);
         if (s.live && r.top < H && r.bottom > 0) live = true;
       }
       // финал забирает точку, как только въезжает в окно: знак появляется уже с сигналом внутри
@@ -430,12 +551,21 @@
       if (holds) { owner = s; target = t; }
     }
     var moving = drive(owner, target, dt);
-    nav.classList.toggle('solid', window.scrollY > 24);
-    if (moving || live || now < awakeUntil) raf = requestAnimationFrame(frame);
+    var solid = window.scrollY > 24;
+    if (solid !== navSolid) { nav.classList.toggle('solid', solid); navSolid = solid; }
+    if (moving || live || smoothing || now < awakeUntil) raf = requestAnimationFrame(frame);
   }
 
-  function measureAll() {
+  // На iPhone панель Safari при прокрутке сворачивается и шлёт resize. Высота сцен задана
+  // через lvh и от этого не меняется, поэтому полный пересчёт — только при настоящей смене
+  // размеров; иначе он попадает ровно на начало прокрутки и даёт рывок.
+  var sizeKey = '';
+  function measureAll(force) {
     W = window.innerWidth; H = window.innerHeight;
+    var probe = scenes.length && scenes[0].stage ? scenes[0].stage.offsetHeight : H;
+    var key = W + 'x' + probe;
+    if (force !== true && key === sizeKey) { wake(300); return; }
+    sizeKey = key;
     for (var i = 0; i < scenes.length; i++) {
       var s = scenes[i];
       if (s.stage) s.stageH = s.stage.offsetHeight;
@@ -443,8 +573,10 @@
     }
     wake(600);
   }
+  var mq = 0;
+  function measureSoon() { if (!mq) mq = requestAnimationFrame(function () { mq = 0; measureAll(true); }); }
 
-  var nav = $('#nav');
+  var nav = $('#nav'), navSolid = null;
   var MAKERS = { hero: heroScene, noise: noiseScene, tower: towerScene, route: routeScene, check: checkScene, price: priceScene, final: finalScene };
 
   if (!REDUCED) {
@@ -452,13 +584,22 @@
       var make = MAKERS[el.getAttribute('data-scene')] || quietScene;
       scenes.push(make(el));
     });
-    measureAll();
+    measureAll(true);
     window.addEventListener('scroll', function () { wake(450); }, { passive: true });
     var rt = 0;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(measureAll, 60); wake(300); });
-    window.addEventListener('orientationchange', function () { setTimeout(measureAll, 250); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureAll);
-    window.addEventListener('load', measureAll);
+    window.addEventListener('orientationchange', function () { setTimeout(function () { measureAll(true); }, 250); });
+    if (document.fonts) {
+      if (document.fonts.ready) document.fonts.ready.then(measureSoon);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measureSoon);
+    }
+    window.addEventListener('load', function () { measureAll(true); });
+    // любой блок, от которого считается раскладка, поменял размер (шрифт, масштаб, перенос строки) —
+    // пересчитать: подписи схемы не должны наезжать на заголовок ни при каком порядке загрузки
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(measureSoon);
+      $$('.hero-slot, .noise-a, .noise-b, .noise-sub, .route-head, .route-say, .check-ring').forEach(function (n) { ro.observe(n); });
+    }
   } else {
     var pr = $('[data-scene="price"]');
     if (pr) priceScene(pr);

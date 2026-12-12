@@ -74,16 +74,33 @@ button { font: inherit; color: inherit; }
 .signal i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); animation: beat 2.6s ease-in-out infinite; }
 @keyframes beat { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.06); } 60% { transform: scale(.99); } }
 .reduced .signal, html:not(.js) .signal { display: none; }
+/* двойники точки внутри сцен: едут вместе с контентом, пока общий слой не нужен */
+.twin {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  width: 128px; height: 128px; margin: -64px 0 0 -64px;
+  pointer-events: none; opacity: 0; will-change: transform, opacity;
+  transform: translate3d(-300px, -300px, 0) scale(.1);
+}
+.twin i, .twin-s i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); }
+/* «дыхание» только у той, что сейчас видна: бесконечные анимации на невидимых слоях — лишняя работа каждый кадр */
+.twin.twin-on i, .twin-s.twin-on i { animation: beat 2.6s ease-in-out infinite; }
+/* двойник в знаке: ровно на месте круга (cx 35, cy 39.5, r 9 в сетке 70×80) */
+.hero-slot, .final-mark { position: relative; }
+.twin-s { position: absolute; left: 50%; top: 49.375%; width: 25.714%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+.reduced .twin, html:not(.js) .twin, .reduced .twin-s, html:not(.js) .twin-s { display: none; }
+.js:not(.reduced) .hero-slot circle { fill: transparent; }
+.js:not(.reduced) .seg-dot.twin-on { background: var(--signal); }
 
 /* ---------- шапка ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
   display: flex; align-items: center; gap: 28px;
   height: 64px; padding: 0 var(--pad); padding-top: env(safe-area-inset-top);
-  transition: background-color .4s var(--ease), border-color .4s var(--ease), -webkit-backdrop-filter .4s, backdrop-filter .4s;
+  transition: background-color .4s var(--ease), border-color .4s var(--ease);
   border-bottom: 1px solid transparent;
 }
-.nav.solid { background: rgba(10, 10, 11, .72); -webkit-backdrop-filter: saturate(140%) blur(18px); backdrop-filter: saturate(140%) blur(18px); border-bottom-color: rgba(44, 44, 49, .7); }
+/* без размытия под шапкой: на iPhone оно пересчитывается каждый кадр поверх анимации и роняет плавность */
+.nav.solid { background: rgba(10, 10, 11, .94); border-bottom-color: rgba(44, 44, 49, .7); }
 .nav-logo { display: block; width: 64px; color: var(--paper); }
 .nav-logo svg { width: 100%; height: auto; fill: currentColor; }
 .nav-links { display: none; gap: 28px; margin-left: 12px; }
@@ -101,12 +118,11 @@ html:not(.js) .stage, .reduced .stage { position: relative; height: auto; min-he
 
 /* 1 · знак */
 .hero .stage { display: flex; align-items: center; justify-content: center; }
-.hero-photo { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.hero-photo img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
-.hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.hero-veil { fill: var(--night); }
-.hero-n { fill: var(--paper); }
-.hero-shade { position: absolute; inset: 0; background: var(--night); opacity: 0; pointer-events: none; }
+.hero-photo { position: absolute; inset: 0; opacity: 0; pointer-events: none; will-change: opacity; }
+.hero-photo img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+.hero-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.hero-shade { position: absolute; inset: 0; background: var(--night); opacity: 0; pointer-events: none; will-change: opacity; }
+.js:not(.reduced) .hero .h1, .js:not(.reduced) .hero .lead, .js:not(.reduced) .hero .cta-row { will-change: opacity, transform; }
 .hero-copy {
   position: relative; z-index: 2;
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -116,7 +132,8 @@ html:not(.js) .stage, .reduced .stage { position: relative; height: auto; min-he
 .hero-slot svg { width: 100%; height: 100%; }
 .hero-slot path { fill: var(--paper); }
 .hero-slot circle { fill: var(--signal); }
-.hero-ready:not(.reduced) .hero-slot svg { visibility: hidden; }
+/* в покое — векторный знак из разметки; в движении знак рисует холст */
+.hero-moving .hero-slot svg { visibility: hidden; }
 .hero .lead { margin-top: 18px; max-width: 26ch; }
 .cta-row { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 34px; }
 .cta-note { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ash); }
@@ -159,14 +176,28 @@ html:not(.js) .tower .stage, .reduced .tower .stage { min-height: 100svh; }
 /* 4 · как устроено */
 .route .stage { background: var(--night); }
 .route-head { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: calc(64px + clamp(20px, 5vh, 64px)); display: flex; flex-direction: column; gap: 18px; }
-.route-head .h2 { font-size: clamp(36px, 6.4vw, 92px); }
+/* самая длинная строка ≈ 8,3 em: размер не даёт ей переноситься, иначе заголовок дорастает до узлов схемы */
+.route-head .h2 { font-size: min(clamp(36px, 6.4vw, 92px), calc((100vw - 2 * var(--pad)) / 8.9), 11vh); }
+@media (orientation: landscape) and (max-height: 559px) {
+  .route-head { top: calc(56px + 2vh); }
+  .route-head .label { display: none; }
+  .route-head .h2 { font-size: min(7.4vh, 40px); }
+  .route-head .h2 br { display: none; }
+  .route-say p { font-size: 15px; }
+}
 .route-map { position: absolute; inset: 0; }
 .route-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rt-base, .rt-lit { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .rt-base { stroke: var(--line); stroke-width: 1.5; }
 .rt-lit { stroke: var(--paper); stroke-width: 1.5; }
 .rt-p1.dead { stroke-dasharray: 3 7; }
-.node { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; opacity: 0; }
+/* горящий путь нарисован целиком один раз; видимую часть открывает окно из двух встречных сдвигов —
+   только трансформации, без перерисовки линий в каждом кадре */
+.rt-rev, .rt-rev-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.rt-rev { overflow: hidden; will-change: transform, opacity; transform: translate3d(0, -100%, 0); }
+.rt-rev-in { will-change: transform; transform: translate3d(0, 100%, 0); }
+.js:not(.reduced) .route-map { will-change: opacity; opacity: 0; }
+.node { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; }
 .node s { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--night); border: 1.5px solid #4a4950; transition: background-color .35s var(--ease), border-color .35s var(--ease); }
 .node span { position: absolute; display: flex; flex-direction: column; gap: 5px; white-space: nowrap; }
 .node b { font: 600 15px/1 var(--sans); letter-spacing: -.01em; color: var(--smoke); transition: color .35s var(--ease); }
