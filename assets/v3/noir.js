@@ -69,7 +69,7 @@
   function heroScene(el) {
     var stage = $('.stage', el), cv = $('.hero-cv', el), ctx = cv.getContext('2d');
     var photo = $('.hero-photo', el), img = $('img', photo), shade = $('.hero-shade', el);
-    var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), fade = $$('.h1, .lead, .hooks, .cta-row', el);
+    var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), twinP = $('.twin', stage), fade = $$('.h1, .lead, .hooks, .cta-row', el);
     var NIGHT = cssVar('--night', '#0A0A0B'), PAPER = cssVar('--paper', '#F2F1EE');
     var IW = 1440, IH = 2580, LX = .5008, LY = .4994;          // красный огонь в конце тоннеля
     var sw = 0, sh = 0, dpr = 1, rest = { x: 0, y: 0, u: 1 }, cover = 1;
@@ -141,8 +141,10 @@
       }
 
       if (!ready) { ready = true; root.classList.add('hero-ready'); }
-      // в конце сцены экран чёрный: точка остаётся в центре окна, пока сцена уезжает
-      return { x: r.left + cx, y: (raw >= 1 ? 0 : top) + cy, r: lerp(9 * rest.u, 6, ss(.02, .42, p)), o: 1, glide: .12, twin: z === 0 ? dotEl : null };
+      // в покое точка живёт в круге знака; в наезде её несёт двойник сцены (сцена стоит, точка на месте огня)
+      var rr = lerp(9 * rest.u, 6, ss(.02, .42, p));
+      if (z === 0) return { x: r.left + cx, y: top + cy, r: rr, o: 1, twin: dotEl };
+      return { x: r.left + cx, y: top + cy, r: rr, o: 1, twin: twinP, lx: cx, ly: cy };
     }
     predecode(img);
     return { el: el, stage: stage, measure: measure, update: update };
@@ -151,7 +153,7 @@
   /* ================= сцена 2: шум → сигнал ================= */
   function noiseScene(el) {
     var stage = $('.stage', el), field = $('.noise-field', el);
-    var A = $('.noise-a', el), B = $('.noise-b', el), sub = $('.noise-sub', el);
+    var A = $('.noise-a', el), B = $('.noise-b', el), sub = $('.noise-sub', el), twin = $('.twin', stage);
     var WORDS = T.words;
     var items = [], sw = 0, sh = 0, small = null, bandA = { t: 0, b: 0 }, bandS = { t: 0, b: 0 }, hidden = true;
 
@@ -217,10 +219,9 @@
       B.style.transform = 'translate3d(0,' + f1(lerp(26, 0, ss(.44, .6, p))) + 'px,0)';
       sub.style.opacity = oS;
       sub.style.transform = 'translate3d(0,' + f1(lerp(18, 0, ss(.6, .76, p))) + 'px,0)';
-      // пока сцена не прилипла, точка держится центра окна: переход из знака без рывка
-      return { x: r.left + cx, y: (r.top > 0 ? 0 : top) + cy, r: 6, o: 1 };
+      return { x: r.left + cx, y: top + cy, r: 6, o: 1, twin: twin, lx: cx, ly: cy };
     }
-    return { el: el, stage: stage, measure: measure, update: update, live: true };
+    return { el: el, stage: stage, measure: measure, update: update, live: true, pin: true };
   }
 
   /* ================= сцена 3: белые списки, вышка ================= */
@@ -245,10 +246,10 @@
       ping.style.transform = 'translate3d(' + f1(lx) + 'px,' + f1(ly) + 'px,0)';
       copy.style.opacity = ss(.06, .26, p);
       copy.style.transform = 'translate3d(0,' + f1(lerp(34, 0, ss(.06, .32, p))) + 'px,0)';
-      return { x: r.left + lx, y: top + ly, r: lerp(6, 3.2, ss(.5, .95, e)), o: 1 - ss(.62, .96, e), glide: .2, twin: twin, lx: lx, ly: ly };
+      return { x: r.left + lx, y: top + ly, r: lerp(6, 3.4, ss(.5, .95, e)), o: 1 - ss(.02, .14, p), twin: twin, lx: lx, ly: ly };
     }
     predecode(img);
-    return { el: el, stage: stage, measure: measure, update: update };
+    return { el: el, stage: stage, measure: measure, update: update, travel: true };
   }
 
   /* ================= сцена 4: как устроено =================
@@ -307,10 +308,15 @@
       var side;
       if (wide) {
         var x0 = sw * .1, x1 = sw * .9;
-        var room = sayT - headB;
-        var dy = clamp((room - 116) / 2, 26, 120);
-        var ym = Math.max(sh * .6, headB + dy + 58);
-        ym = Math.min(ym, sayT - dy - 58);
+        // подпись верхнего входа стоит над узлом (.lab-t: 20 px от центра), нижних узлов под ним:
+        // от заголовка и от подписи снизу до них всегда есть воздух, тесно, значит схема ниже
+        var labH = (N.e1 && N.e1.firstElementChild && N.e1.querySelector('span').offsetHeight) || 34;
+        var reach = 20 + labH, air = clamp(sh * .07, 22, 64);
+        var room = sayT - headB - 2 * (air + reach);
+        if (room < 36) { air = Math.max(10, (sayT - headB - 2 * reach - 36) / 2); room = sayT - headB - 2 * (air + reach); }
+        var dy = clamp(room / 2, 18, 120);
+        var lo = headB + air + reach + dy, hi = sayT - air - reach - dy;
+        var ym = lo <= hi ? clamp(sh * .6, lo, hi) : (lo + hi) / 2;
         P = { you: [x0, ym], e1: [lerp(x0, x1, .34), ym - dy], e2: [lerp(x0, x1, .34), ym + dy], exit: [lerp(x0, x1, .68), ym], net: [x1, ym] };
         side = { you: 'b', e1: 't', e2: 'b', exit: 'b', net: 'b' };
       } else {
@@ -345,7 +351,8 @@
       state[key] = on; N[name].classList.toggle(cls, on);
     }
     function update(p, r, top, now, e) {
-      var a = inout(ss(.07, .4, p)), fail = ss(.44, .5, p), b = inout(ss(.55, .86, p));
+      // одно сглаживание, а не два подряд: точка идёт по пути ровно, без рывка в середине
+      var a = ss(.07, .4, p), fail = ss(.44, .5, p), b = ss(.55, .86, p);
       var d1 = a * L1, d2 = b * L2;
       var mo = ss(.35, .95, e);
       if (state.mo !== mo) { state.mo = mo; map.style.opacity = mo; }
@@ -371,58 +378,72 @@
       }
 
       // вход закрыли: сигнал гаснет там, где был, и снова рождается у «Ты» на втором пути
-      var pt = p < .55 ? q1 : q2, o = p >= .44 && p < .55 ? 0 : 1;
-      return { x: r.left + pt.x, y: top + pt.y, r: 6, o: o * ss(.5, .9, e), glide: .22, twin: twin, lx: pt.x, ly: pt.y };
+      var pt = p < .5 ? q1 : q2, o = p < .5 ? 1 - ss(.44, .47, p) : ss(.55, .59, p);
+      return { x: r.left + pt.x, y: top + pt.y, r: 6, o: o, twin: twin, lx: pt.x, ly: pt.y };
     }
-    return { el: el, stage: stage, measure: measure, update: update };
+    return { el: el, stage: stage, measure: measure, update: update, travel: true };
   }
 
   /* ================= сцена 4: YouTube без рекламы, Gemini работает =================
      Точка сначала головка ролика: идёт по полосе, метки рекламных вставок гаснут перед ней.
-     Потом перелетает в строку запроса и становится кареткой: текст печатается прокруткой. */
+     Потом перелетает в окно Gemini и становится кареткой: запрос печатается прокруткой,
+     каретка едет плавно, буквы появляются следом, между текстом и точкой всегда воздух. */
   function watchScene(el) {
     var stage = $('.stage', el), A = $('.watch-a', el), B = $('.watch-b', el);
     var player = $('.player', el), bar = $('.pl-bar', el), fill = $('.pl-fill', el), marks = $$('.pl-bar s', el), tcur = $('.pl-cur', el);
-    var prompt = $('.prompt', el), ptext = $('.pr-text', el), twin = $('.twin', el);
+    var gem = $('.gem', el), prompt = $('.prompt', el), line = $('.pr-line', el), ph = $('.pr-ph', el), ptext = $('.pr-text', el), twin = $('.twin', el);
     var TEXT = prompt.getAttribute('data-text') || '', DUR = 767;     // 12:47
-    var sw = 0, sh = 0, g = { x0: 0, w: 1, y: 0, px: 0, py: 0, adv: 8 }, st = {}, shownN = -1, shownT = '';
+    var sw = 0, sh = 0, g = { x0: 0, w: 1, y: 0, px: 0, py: 0, fs: 16 }, st = {}, shownN = -1, shownT = '', widths = [0];
     var mpos = marks.map(function (m) { return parseFloat(m.style.left) / 100; });
+    var c2 = document.createElement('canvas').getContext('2d');
+    // запрос лежит в поле целиком один раз, а печать открывает его шторкой цвета поля:
+    // сдвиг шторки не трогает раскладку, буквы появляются целиком, по одной
+    var mask = document.createElement('i'); mask.className = 'pr-mask';
+    ptext.textContent = TEXT; line.appendChild(mask);
 
     function measure() {
       sw = stage.clientWidth; sh = stage.clientHeight;
-      var sr = stage.getBoundingClientRect(), br = bar.getBoundingClientRect(), pr = prompt.getBoundingClientRect();
-      // ширина знака моноширинного шрифта: строка из 20 знаков / 20, без замеров в кадре
-      var probe = ptext.cloneNode(); probe.textContent = '00000000000000000000';
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-      prompt.appendChild(probe); var adv = probe.getBoundingClientRect().width / 20; prompt.removeChild(probe);
-      var tr = ptext.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect(), br = bar.getBoundingClientRect(), lr = line.getBoundingClientRect();
+      // ширина каждого начала запроса считается один раз, в кадре только чтение из таблицы
+      var cs = getComputedStyle(ptext);
+      c2.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      widths = [];
+      for (var i = 0; i <= TEXT.length; i++) widths.push(c2.measureText(TEXT.slice(0, i)).width);
       g = { x0: br.left - sr.left, w: br.width, y: br.top - sr.top + br.height / 2,
-        px: tr.left - sr.left, py: pr.top - sr.top + pr.height / 2, adv: adv || 8 };
+        px: lr.left - sr.left, py: lr.top - sr.top + lr.height / 2, fs: parseFloat(cs.fontSize) || 16 };
       st = {}; shownN = -1;
     }
+    function wAt(nf) {
+      var i = Math.floor(nf), k = nf - i;
+      if (i >= widths.length - 1) return widths[widths.length - 1];
+      return widths[i] + (widths[i + 1] - widths[i]) * k;
+    }
     function set(k, v, fn) { if (st[k] !== v) { st[k] = v; fn(v); } }
-    function update(p, r, top) {
+    function update(p, r, top, now, e) {
       var f = ss(.06, .46, p);                                   // ход ролика
-      var swp = ss(.47, .6, p);                                  // перелёт в строку запроса
-      var typ = ss(.6, .9, p), n = Math.round(TEXT.length * typ);
-      // тексты: A уезжает вверх, B приходит снизу
-      set('oA', ss(0, .08, p) * (1 - ss(.44, .52, p)), function (v) { A.style.opacity = v; });
+      var swp = ss(.5, .68, p);                                  // перелёт в окно Gemini
+      var nf = TEXT.length * ss(.73, .95, p), n = Math.floor(nf + 1e-6);
+      // тексты: A приходит вместе со сценой и уезжает вверх, B приходит снизу
+      set('oA', ss(.55, 1, e) * (1 - ss(.44, .52, p)), function (v) { A.style.opacity = v; });
       set('tA', f1(lerp(22, -22, ss(0, .52, p))), function (v) { A.style.transform = 'translate3d(0,' + v + 'px,0)'; });
       set('oB', ss(.54, .62, p), function (v) { B.style.opacity = v; });
       set('tB', f1(lerp(22, 0, ss(.54, .66, p))), function (v) { B.style.transform = 'translate3d(0,' + v + 'px,0)'; });
-      set('pl', ss(.02, .1, p) * (1 - ss(.5, .58, p)), function (v) { player.style.opacity = v; });
-      set('pr', ss(.54, .62, p), function (v) { prompt.style.opacity = v; });
+      // полоса видна, пока сцена въезжает: точка загорается уже на ней
+      set('pl', ss(.35, .8, e) * (1 - ss(.48, .54, p)), function (v) { player.style.opacity = v; });
+      set('gm', ss(.5, .56, p), function (v) { gem.style.opacity = v; });
+      // подсказка поля загорается, когда точка уже села в него (в полёте она проходила бы по буквам), и гаснет с первой буквой
+      set('ph', ss(.67, .7, p) * (1 - ss(.72, .74, p)), function (v) { ph.style.opacity = v; });
       set('fill', f, function (v) { fill.style.transform = 'scaleX(' + v.toFixed(4) + ')'; });
       for (var i = 0; i < marks.length; i++) set('m' + i, 1 - ss(mpos[i] - .05, mpos[i] - .01, f), function (v) { marks[i].style.opacity = v; });
       var sec = Math.round(DUR * f), t = Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
       if (t !== shownT) { tcur.textContent = t; shownT = t; }
-      if (n !== shownN) { ptext.textContent = TEXT.slice(0, n); shownN = n; }
+      if (n !== shownN) { mask.style.transform = 'translate3d(' + f1(widths[Math.min(n, widths.length - 1)]) + 'px,0,0)'; shownN = n; }
       // точка: головка ролика → каретка запроса
+      var k = swp, cr = clamp(g.fs * .34, 5, 6.5), rr = lerp(7, cr, k);
       var hx = g.x0 + g.w * f, hy = g.y;
-      var cx = g.px + n * g.adv + 7, cy = g.py;
-      var k = inout(swp);
+      var cx = g.px + wAt(nf) + Math.max(9, g.fs * .6) + cr, cy = g.py;
       var lx = lerp(hx, cx, k), ly = lerp(hy, cy, k);
-      return { x: r.left + lx, y: top + ly, r: lerp(7, 5, k), o: 1, glide: .2, twin: twin, lx: lx, ly: ly };
+      return { x: r.left + lx, y: top + ly, r: rr, o: 1, twin: twin, lx: lx, ly: ly };
     }
     return { el: el, stage: stage, measure: measure, update: update };
   }
@@ -460,9 +481,18 @@
       var pl = ss(.8, .86, p);
       if (st.pl !== pl) { st.pl = pl; plus.style.opacity = pl; }
       var lx = g.fx + 19, ly = g.fy + g.cur;
-      return { x: r.left + lx, y: top + ly, r: 5, o: 1, glide: .22, twin: twin, lx: lx, ly: ly };
+      return { x: r.left + lx, y: top + ly, r: 5, o: 1, twin: twin, lx: lx, ly: ly };
     }
-    return { el: el, stage: stage, measure: measure, update: update };
+    return { el: el, stage: stage, measure: measure, update: update, travel: true };
+  }
+
+  /* ================= спокойные разделы: сигнал ставит точку в конце заголовка ================= */
+  function stopScene(el, travel) {
+    var stop = $('.stop', el), lamp = stop && $('i', stop), m = null;
+    if (!stop) return quietScene(el);
+    function read() { m = lamp.getBoundingClientRect(); }
+    function update() { return { x: m.left + m.width / 2, y: m.top + m.height / 2, r: m.width / 2, o: 1, twin: stop }; }
+    return { el: el, read: read, update: update, flow: true, travel: travel };
   }
 
   /* ================= тариф: точка = выбранный срок ================= */
@@ -501,7 +531,7 @@
     function read() { anchor = $('.seg-dot', cur).getBoundingClientRect(); }
     function update() {
       var j = jumped; jumped = false;
-      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.5, o: 1, glide: .16, jump: j, twin: $('.seg-dot', cur) };
+      return { x: anchor.left + anchor.width / 2, y: anchor.top + anchor.height / 2, r: 3.5, o: 1, jump: j, twin: $('.seg-dot', cur) };
     }
     return { el: el, read: read, update: update, flow: true };
   }
@@ -510,68 +540,88 @@
   function finalScene(el) {
     var mark = $('.final-mark svg', el), dotEl = $('.final-mark .twin-s', el), m = null;
     function read() { m = mark.getBoundingClientRect(); }
-    function update() { return { x: m.left + m.width / 2, y: m.top + m.height * 39.5 / 80, r: 9 * m.height / 80, o: 1, glide: .3, twin: dotEl }; }
-    return { el: el, read: read, update: update, flow: true, last: true };
+    function update() { return { x: m.left + m.width / 2, y: m.top + m.height * 39.5 / 80, r: 9 * m.height / 80, o: 1, twin: dotEl }; }
+    return { el: el, read: read, update: update, flow: true };
   }
 
   function quietScene(el) { return { el: el, update: function () { return null; }, flow: true }; }
 
   /* ================= сигнал =================
-     Точка одна, но живёт в двух телах. В перелёте между сценами её несёт общий слой #signal.
-     Долетев, она садится в «двойника» внутри самой сцены: тот едет вместе с контентом силами
-     браузера, поэтому на телефоне точка не отстаёт от прокрутки ни на кадр. */
-  var sig = $('#signal'), R0 = 64, sigShown = true;
-  var S = { x: -300, y: -300, r: 0, o: 0, ox: 0, oy: 0, owner: null, init: false, tw: null, pos: false, lx: 0, ly: 0 };
-  function twinOff() {
-    if (!S.tw) return;
-    S.tw.classList.remove('twin-on');
-    S.tw.style.opacity = '';
-    S.tw = null;
+     Точка одна и всегда едет вместе со страницей, а не поверх неё. Внутри сцены её несёт
+     двойник в самой сцене, между сценами общий слой в координатах документа. Прокрутку им
+     обоим даёт сам браузер, скрипт добавляет только собственное движение точки: поэтому на
+     iPhone она не отстаёт от пальца и не догоняет его рывком. Перелёт между сценами привязан
+     к прокрутке, а не ко времени: палец ведёт точку туда и обратно по одной и той же линии. */
+  var sig = $('#signal'), R0 = 64;
+  var cur = { el: null, kind: '' };
+  var D = { x: 0, y: 0, o: 0, jx: 0, jy: 0, js: -1, init: false };
+  function lampOf(el) {
+    if (!el.__lamp) el.__lamp = el.classList.contains('stop') ? { on: $('i', el), off: $('b', el) } : { on: el, off: null };
+    return el.__lamp;
   }
-  function drive(owner, t, dt) {
-    if (t) {
-      var to = t.o === undefined ? 1 : t.o;
-      var swap = owner !== S.owner || t.jump;
-      if (!S.init || S.o < .02) {
-        S.ox = S.oy = 0; S.init = true;
-        if (S.o < .02) S.r = t.r * .35;
-      } else if (swap) {
-        // перелёт только при смене сцены или явном скачке (выбор срока): внутри сцены точка
-        // держится цели без запаздывания, даже на быстрой прокрутке
-        S.ox = S.x - t.x; S.oy = S.y - t.y;
-      }
-      if (S.tw && (swap || t.twin !== S.tw)) twinOff();
-      var k = 1 - Math.exp(-dt / (t.glide || .16));
-      S.ox -= S.ox * k; S.oy -= S.oy * k;
-      var snap = t.twin ? 1 : .1;
-      if (Math.abs(S.ox) < snap) S.ox = 0;
-      if (Math.abs(S.oy) < snap) S.oy = 0;
-      S.x = t.x + S.ox; S.y = t.y + S.oy;
-      S.r += (t.r - S.r) * (1 - Math.exp(-dt / .14));
-      S.o += (to - S.o) * (1 - Math.exp(-dt / .1));
-      S.tr = t.r; S.to = to;
-      var pos = t.lx !== undefined;
-      if (!S.tw && t.twin && S.ox === 0 && S.oy === 0 && (pos || (Math.abs(S.r - t.r) < .3 && S.o > .97))) {
-        S.tw = t.twin; S.pos = pos;
-        S.tw.classList.add('twin-on');
-      }
-      if (S.tw && S.pos) { S.lx = t.lx; S.ly = t.ly; }
+  function release() {
+    var el = cur.el;
+    if (!el) return;
+    if (cur.kind === 'doc' || cur.kind === 'pos') put(el, 'opacity', '0');
+    else { var l = lampOf(el); put(l.on, 'opacity', ''); if (l.off) put(l.off, 'opacity', ''); }
+    if (cur.kind !== 'doc') el.classList.remove('twin-on');
+    cur.el = null; cur.kind = '';
+  }
+  // носитель: doc (общий слой, координаты документа), pos (двойник в сцене, координаты сцены),
+  // fix (элемент, который сам стоит на месте точки: точка в знаке, срок тарифа, точка заголовка)
+  function put(el, prop, v) { var k = '__' + prop; if (el[k] !== v) { el[k] = v; el.style[prop] = v; } }
+  function show(el, kind, px, py, r, o, docX, docY) {
+    if (cur.el !== el) { release(); cur.el = el; cur.kind = kind; if (kind !== 'doc') el.classList.add('twin-on'); }
+    var op = o < .004 ? '0' : String(+o.toFixed(3));
+    if (kind === 'fix') {
+      var l = lampOf(el);
+      put(l.on, 'opacity', op);
+      if (l.off) put(l.off, 'opacity', String(+(1 - op).toFixed(3)));
     } else {
-      S.o += (0 - S.o) * (1 - Math.exp(-dt / .1));
-      S.to = 0;
-      if (S.tw && S.o < .004) twinOff();
+      put(el, 'transform', 'translate3d(' + f1(px) + 'px,' + f1(py) + 'px,0) scale(' + (Math.max(0, r) / R0).toFixed(4) + ')');
+      put(el, 'opacity', op);
     }
-    S.owner = owner;
-    if (S.tw) {
-      if (S.pos) S.tw.style.transform = 'translate3d(' + f1(S.lx) + 'px,' + f1(S.ly) + 'px,0) scale(' + (Math.max(0, S.r) / R0).toFixed(4) + ')';
-      S.tw.style.opacity = S.o < .004 ? 0 : S.o.toFixed(3);
-      if (sigShown) { sig.style.opacity = 0; sigShown = false; }
-    } else {
-      sig.style.transform = 'translate3d(' + f1(S.x) + 'px,' + f1(S.y) + 'px,0) scale(' + (Math.max(0, S.r) / R0).toFixed(4) + ')';
-      sig.style.opacity = S.o < .004 ? 0 : S.o.toFixed(3);
-      sigShown = true;
+    D.x = docX; D.y = docY; D.o = o; D.init = true;
+  }
+  // доля перехода в сцену i: 0, пока её верх ниже 90 % окна, 1, когда поднялся к 10 %
+  // (или так высоко, как страница вообще даёт докрутить: финал короче экрана)
+  function into(i, r, maxDown) {
+    var s = scenes[i];
+    if (s.pin) return r.top <= .5 ? 1 : 0;
+    var a = H * .9, b = Math.max(H * .1, r.top - maxDown);
+    if (b > a - H * .3) b = a - H * .3;
+    return clamp((a - r.top) / (a - b));
+  }
+  function place(c, nx, w, tg, sy, dt) {
+    var A = tg[c], B = nx >= 0 ? tg[nx] : null;
+    var va = !!(A && A.o > .02), vb = !!(B && B.o > .02);
+    // перелёт между сценами: точка идёт от цели уходящей сцены к цели входящей, доля пути = доля прокрутки
+    if (nx >= 0 && scenes[nx].travel && va && vb) {
+      var e = inout(w), x = lerp(A.x, B.x, e), y = lerp(A.y, B.y, e) + sy;
+      D.jx = D.jy = 0;
+      show(sig, 'doc', x, y, lerp(A.r, B.r, e), lerp(A.o, B.o, e), x, y);
+      return false;
     }
-    return S.ox !== 0 || S.oy !== 0 || Math.abs((S.tr || 0) - S.r) > .05 || Math.abs((S.to || 0) - S.o) > .004;
+    // иначе точка в одной сцене; на стыке без перелёта она гаснет в старой и загорается в новой
+    var t = null, o = 0, who = c;
+    if (nx < 0) { if (va) { t = A; o = A.o; } }
+    else if (w < .5) { if (va) { t = A; o = A.o * (1 - ss(0, .5, w)); } }
+    else if (vb) { t = B; o = B.o * ss(.5, 1, w); who = nx; }
+    if (!t) { release(); D.o = 0; D.jx = D.jy = 0; return false; }
+    var tx = t.x, ty = t.y + sy;
+    // скачок цели внутри сцены (выбор срока): перелёт к новой цели за ~0,2 с
+    if (t.jump && D.init && D.o > .05) { D.jx = D.x - tx; D.jy = D.y - ty; D.js = who; }
+    if (D.js !== who) D.jx = D.jy = 0;
+    if (D.jx || D.jy) {
+      var k = 1 - Math.exp(-dt / .16);
+      D.jx -= D.jx * k; D.jy -= D.jy * k;
+      if (Math.abs(D.jx) < .4 && Math.abs(D.jy) < .4) D.jx = D.jy = 0;
+    }
+    if (D.jx || D.jy) { show(sig, 'doc', tx + D.jx, ty + D.jy, t.r, o, tx + D.jx, ty + D.jy); return true; }
+    if (t.twin && t.lx !== undefined) show(t.twin, 'pos', t.lx, t.ly, t.r, o, tx, ty);
+    else if (t.twin) show(t.twin, 'fix', 0, 0, t.r, o, tx, ty);
+    else show(sig, 'doc', tx, ty, t.r, o, tx, ty);
+    return false;
   }
 
   /* ================= цикл =================
@@ -588,24 +638,38 @@
     raf = 0;
     var dt = clamp((now - last) / 1000, .001, .05);
     last = now;
-    var mid = H * .5, owner = null, target = null, live = false, smoothing = false;
-    var rects = [];
+    var live = false, smoothing = false;
+    var rects = [], tg = [];
     var i, s, r;
     // фаза чтения: вся геометрия до первой записи стилей
+    var sy = window.scrollY, maxDown = Math.max(0, docH - H - sy);
     for (i = 0; i < scenes.length; i++) {
       s = scenes[i];
       r = s.el.getBoundingClientRect();
       rects.push(r);
       s.near = r.bottom > -H * .3 && r.top < H * 1.3;
-      if (s.near && s.read) s.read(r);
+    }
+    // чья точка: последняя сцена, в которую переход уже закончился, и следующая, если переход в неё идёт
+    var c = 0, nx = -1, w = 0;
+    for (i = 1; i < scenes.length; i++) {
+      var wi = into(i, rects[i], maxDown);
+      if (wi <= 0) break;
+      if (wi >= 1) { c = i; continue; }
+      nx = i; w = wi; break;
+    }
+    for (i = 0; i < scenes.length; i++) {
+      s = scenes[i];
+      s.hot = i === c || i === nx;
+      if (s.near && s.read && (s.hot || !s.flow)) s.read(rects[i]);
     }
     // фаза записи
     for (i = 0; i < scenes.length; i++) {
-      s = scenes[i]; r = rects[i];
+      s = scenes[i]; r = rects[i]; tg.push(null);
       if (!s.near) { s.sm = false; continue; }
       var t, top = 0;
       if (s.flow) {
-        t = s.update(0, r, 0, now);
+        // спокойной сцене нечего двигать, кроме точки: считается, только когда точка у неё
+        t = s.hot ? s.update(0, r, 0, now) : null;
       } else {
         var stageH = s.stageH;
         var p = clamp(-r.top / Math.max(1, r.height - stageH));
@@ -624,12 +688,10 @@
         t = s.update(s.sp, r, top, now, s.se, p);
         if (s.live && r.top < H && r.bottom > 0) live = true;
       }
-      // финал забирает точку, как только въезжает в окно: знак появляется уже с сигналом внутри
-      var holds = s.last ? r.top < H : (r.top <= mid && r.bottom > mid);
-      if (holds) { owner = s; target = t; }
+      tg[i] = t || null;
     }
-    var moving = drive(owner, target, dt);
-    var solid = window.scrollY > 24;
+    var moving = place(c, nx, w, tg, sy, dt);
+    var solid = sy > 24;
     if (solid !== navSolid) { nav.classList.toggle('solid', solid); navSolid = solid; }
     if (moving || live || smoothing || now < awakeUntil) raf = requestAnimationFrame(frame);
   }
@@ -637,9 +699,10 @@
   // На iPhone панель Safari при прокрутке сворачивается и шлёт resize. Высота сцен задана
   // через lvh и от этого не меняется, поэтому полный пересчёт делается только при настоящей смене
   // размеров; иначе он попадает ровно на начало прокрутки и даёт рывок.
-  var sizeKey = '';
+  var sizeKey = '', docH = 0;
   function measureAll(force) {
     W = window.innerWidth; H = window.innerHeight;
+    docH = root.scrollHeight;
     var probe = scenes.length && scenes[0].stage ? scenes[0].stage.offsetHeight : H;
     var key = W + 'x' + probe;
     if (force !== true && key === sizeKey) { wake(300); return; }
@@ -655,7 +718,8 @@
   function measureSoon() { if (!mq) mq = requestAnimationFrame(function () { mq = 0; measureAll(true); }); }
 
   var nav = $('#nav'), navSolid = null;
-  var MAKERS = { hero: heroScene, noise: noiseScene, tower: towerScene, watch: watchScene, route: routeScene, check: checkScene, price: priceScene, final: finalScene };
+  var MAKERS = { hero: heroScene, noise: noiseScene, tower: towerScene, watch: watchScene, route: routeScene, check: checkScene,
+    all: function (el) { return stopScene(el, true); }, price: priceScene, steps: stopScene, faq: stopScene, final: finalScene };
 
   if (!REDUCED) {
     $$('[data-scene]').forEach(function (el) {
@@ -672,6 +736,7 @@
       if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measureSoon);
     }
     window.addEventListener('load', function () { measureAll(true); });
+    document.addEventListener('toggle', measureSoon, true);
     // любой блок, от которого считается раскладка, поменял размер (шрифт, масштаб, перенос строки):
     // пересчитать, подписи схемы не должны наезжать на заголовок ни при каком порядке загрузки
     if ('ResizeObserver' in window) {

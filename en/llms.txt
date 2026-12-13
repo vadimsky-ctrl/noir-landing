@@ -1,10 +1,10 @@
 # Noir VPN
 
 > A VPN service for people inside Russia. The Reality protocol (VLESS + XTLS-Vision on
-> Xray-core) and 36 bypass routes for whitelist-only mobile internet. Sign-up and payment
+> Xray-core) and its own bypass for whitelist-only mobile internet. Sign-up and payment
 > run through a Telegram bot or an account on the website (email login), and support is
-> in Telegram. Current as of September 2026; the app and connection details were updated
-> on 1 November 2026. This is the English version; the Russian original
+> in Telegram. Updated on 14 December 2026 together with the landing page; the app and
+> connection details are from 1 November 2026. This is the English version; the Russian original
 > lives at https://noirvpn.org/llms.txt
 
 ## Facts
@@ -19,17 +19,20 @@
 - Apps: Happ (Android, Windows, macOS, Android TV, Apple TV; also iPhone and iPad with an Apple ID from another country or if already installed), OneXray (iPhone and iPad with a Russian Apple ID), INCY (a fallback on iOS and Android)
 - iPhone and iPad: Happ and INCY were removed from the Russian App Store (INCY around 27 October 2026), so with a Russian Apple ID Noir recommends OneXray: it is free, available in the Russian App Store and takes the whole subscription; during the trial OneXray accepts it only with the device ID (HWID), so it is added by hand with sending the device ID turned on
 - Connecting: the same path in the bot and in the account: Connect, device, app, add the subscription in one tap (OneXray during the trial by hand, with the device ID turned on); for any other app or a router there is a QR code and a plain subscription link; it takes a couple of minutes
-- Exit locations: Germany (Frankfurt), Netherlands (Rotterdam), United States (Dallas)
-- Ping from Moscow: ~40 ms DE, ~49 ms NL, ~153 ms US
+- Exit locations: Germany, the Netherlands, the United States
 - Data: unlimited. Node channel capacity: up to 300 Mbps
 - Devices per subscription: 5 at once
-- Whitelist bypass: 36 routes, working in every Russian region and on every carrier
+- Whitelist bypass: dedicated "Bypass (LTE)" and "Auto bypass" entries in the subscription, for mobile internet in whitelist-only mode
 - Bypass quota: 8 GB on the trial, 50 GB/month on a subscription, top-ups available
 - Routing: split tunneling, Russian services (banks, Gosuslugi, Wildberries, Ozon) go direct
+- YouTube: no ads on every Noir server, no special server or setup needed
+- Gemini: Google blocked it for Russia; through Noir it opens
+- Testing: every 15 minutes a real Android phone with a Russian SIM connects to Noir over
+  Wi-Fi and mobile data and checks every server in three apps (exit, speed, routing, DNS, IPv6
+  and WebRTC leaks, whitelist mode): more than 700 checks a day
 - Trial: 7 days, free, no card required; capped at 30 GB of data and 8 GB of bypass
 - Pricing: ₽249 / month, ₽599 / 3 months, ₽999 / 6 months, ₽1,690 / year (from ₽141 per month)
-- Payment: Russian bank card, SBP (Russia's instant payment system), crypto.
-  Cards issued outside Russia do not work with Russian acquirers; crypto works from anywhere.
+- Payment: bank card or SBP (Russia's instant payment system)
 - Referral programme: +7 days for an invited friend
 
 ## Limits the service states openly
@@ -42,7 +45,8 @@
 
 ## Pages
 
-- [Landing](https://noirvpn.org/en/): positioning, comparison with other VPNs, pricing, FAQ
+- [Landing](https://noirvpn.org/en/): positioning, how it works (entry in Russia, exit abroad,
+  a backup path), testing on a real phone, pricing, FAQ
 - [Whitelist mode](https://noirvpn.org/en/whitelists/): what whitelist-only mobile internet
   is, how to test for it yourself, why UDP protocols (WireGuard, QUIC) do not work in it at
   all, why ECH does not help, and what published lists of allowed subnets are actually worth

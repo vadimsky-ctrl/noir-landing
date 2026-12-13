@@ -199,6 +199,7 @@
       </picture>
       <canvas class="hero-cv" aria-hidden="true"></canvas>
       <div class="hero-shade" aria-hidden="true"></div>
+      <span class="twin" aria-hidden="true"><i></i></span>
       <div class="hero-copy">
         <div class="hero-slot" aria-hidden="true"><svg viewBox="0 0 70 80"><path d="M0 80V0H35A35 35 0 0 1 70 35V80H53V35A18 18 0 0 0 17 35V80Z"/><circle cx="35" cy="39.5" r="9"/></svg><span class="twin-s"><i></i></span></div>
         <h1 class="h1">Quiet traffic.</h1>
@@ -219,6 +220,7 @@
     <section class="scene noise" id="reality" data-scene="noise" style="--len:2.3">
     <div class="stage">
       <div class="noise-field" aria-hidden="true"></div>
+      <span class="twin" aria-hidden="true"><i></i></span>
       <div class="noise-copy">
         <h2 class="h2 noise-a">Noise outside.</h2>
         <h2 class="h2 noise-b">Signal inside.</h2>
@@ -265,7 +267,13 @@
         <div class="pl-bar"><i class="pl-fill"></i><s style="left:31%"></s><s style="left:58%"></s><s style="left:83%"></s></div>
         <div class="pl-time"><span class="pl-cur">0:00</span><span class="pl-dur">12:47</span></div>
       </div>
-      <div class="prompt" aria-hidden="true" data-text="Plan my weekend trip"><span class="pr-text"></span></div>
+      <div class="gem" aria-hidden="true">
+        <div class="gem-top"><svg class="gem-star" viewBox="0 0 24 24"><path d="M12 0C12.5 6.5 17.5 11.5 24 12C17.5 12.5 12.5 17.5 12 24C11.5 17.5 6.5 12.5 0 12C6.5 11.5 11.5 6.5 12 0Z"/></svg><span>Gemini</span></div>
+        <div class="prompt" data-text="Plan my weekend trip">
+          <div class="pr-line"><span class="pr-ph">Ask Gemini</span><span class="pr-text"></span></div>
+          <div class="pr-tools"><span class="pr-btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="pr-btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span></div>
+        </div>
+      </div>
       <span class="twin" aria-hidden="true"><i></i></span>
     </div>
   </section>
@@ -348,7 +356,7 @@
 
     <section class="block all" id="all" data-scene="all">
     <div class="wrap">
-      <h2 class="h2 reveal">Everything you need.<br><span class="dim">Nothing you don't.</span></h2>
+      <h2 class="h2 reveal">Everything you need.<br><span class="dim">Nothing you don't<span class="stop" aria-hidden="true"><b></b><i></i></span></span></h2>
       <div class="tiles">
         <article class="tile reveal"><div class="big">∞</div><h3>Unlimited traffic</h3></article>
         <article class="tile reveal"><div class="big">5</div><h3>devices on one subscription</h3></article>
@@ -385,7 +393,7 @@
 
     <section class="block steps" id="start" data-scene="steps">
     <div class="wrap">
-      <h2 class="h2 reveal">A couple of minutes,<br>and you're online.</h2>
+      <h2 class="h2 reveal">A couple of minutes,<br>and you're online<span class="stop" aria-hidden="true"><b></b><i></i></span></h2>
       <ol class="step-list">
         <li class="reveal"><span class="n">1</span><h3>Open Noir</h3><p>In the Telegram bot or in your account on the website.</p></li>
         <li class="reveal"><span class="n">2</span><h3>Tap “Connect”</h3><p>Pick your device, and the subscription adds itself to the app.</p></li>
@@ -396,7 +404,7 @@
 
     <section class="block faq" id="faq" data-scene="faq">
     <div class="wrap">
-      <h2 class="h2 reveal">Questions.</h2>
+      <h2 class="h2 reveal">Questions<span class="stop" aria-hidden="true"><b></b><i></i></span></h2>
       <div class="qa">
         <details><summary>What are whitelists?</summary><p>A mode where mobile internet only opens approved addresses. Ordinary VPNs can't connect in it. Noir has its own bypass: 50&nbsp;GB a month are included in the subscription, 8&nbsp;GB on the trial. How to check for this mode yourself, we explain separately: <a href="/en/whitelists/">whitelists</a>.</p></details>
         <details><summary>Why doesn't Noir drop?</summary><p>Traffic goes to an entry point in Russia first, then to an exit abroad. Entry points sit with different hosting providers, and every server has backup branches: if an entry gets blocked, the app switches on its own, and we replace the address with a new one. Every 15 minutes a real phone with a Russian SIM checks that everything opens.</p></details>

@@ -65,13 +65,21 @@ button { font: inherit; color: inherit; }
 .btn-s { height: 38px; padding: 0 16px; border-radius: 10px; font-size: 15px; }
 
 /* ---------- сигнал ---------- */
+/* перелёт между сценами: слой в координатах документа, поэтому прокрутку ему даёт сам браузер */
 .signal {
-  position: fixed; left: 0; top: 0; z-index: 40;
+  position: absolute; left: 0; top: 0; z-index: 40;
   width: 128px; height: 128px; margin: -64px 0 0 -64px;
   pointer-events: none; opacity: 0; will-change: transform, opacity;
   transform: translate3d(-200px, -200px, 0) scale(.1);
 }
-.signal i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); animation: beat 2.6s ease-in-out infinite; }
+.signal i { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); animation: beat 2.6s ease-in-out infinite; }
+/* свечение: точка выглядит огоньком, а не кружком; размер свечения идёт от самой точки */
+.signal i::after, .twin i::after, .twin-s i::after, .stop i::after, .seg-dot::after {
+  content: ""; position: absolute; inset: -70%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(240, 36, 44, .34), rgba(240, 36, 44, .12) 55%, rgba(240, 36, 44, 0));
+}
+.seg-dot::after { opacity: 0; transition: opacity .3s var(--ease); }
+.js:not(.reduced) .seg-dot.twin-on::after { opacity: 1; }
 @keyframes beat { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.06); } 60% { transform: scale(.99); } }
 .reduced .signal, html:not(.js) .signal { display: none; }
 /* двойники точки внутри сцен: едут вместе с контентом, пока общий слой не нужен */
@@ -81,7 +89,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none; opacity: 0; will-change: transform, opacity;
   transform: translate3d(-300px, -300px, 0) scale(.1);
 }
-.twin i, .twin-s i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); }
+.twin i, .twin-s i { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); }
 /* «дыхание» только у той, что сейчас видна: бесконечные анимации на невидимых слоях дают лишнюю работу каждый кадр */
 .twin.twin-on i, .twin-s.twin-on i { animation: beat 2.6s ease-in-out infinite; }
 /* двойник в знаке: ровно на месте круга (cx 35, cy 39.5, r 9 в сетке 70×80) */
@@ -247,21 +255,42 @@ html:not(.js) .route-say p[data-say="2"], .reduced .route-say p[data-say="2"] { 
 }
 .watch-copy .lead { max-width: 30ch; }
 .watch-copy .h2 { font-size: min(var(--fs-h2), 11.5vh); }
-.player, .prompt { position: absolute; left: 50%; top: 66%; width: min(84vw, 760px); margin-left: calc(min(84vw, 760px) / -2); opacity: 0; will-change: opacity; }
+.player { position: absolute; left: 50%; top: 66%; width: min(84vw, 760px); margin-left: calc(min(84vw, 760px) / -2); opacity: 0; will-change: opacity; }
+/* Gemini узнаётся по своему окну: искра и имя сверху, поле в два этажа, плюс и микрофон снизу */
+.gem { position: absolute; left: 50%; top: 66%; width: min(86vw, 680px); margin-left: calc(min(86vw, 680px) / -2); transform: translateY(-38%); opacity: 0; will-change: opacity; }
+.gem-top { display: flex; align-items: center; gap: 9px; margin: 0 0 14px 4px; font: 600 17px/1 var(--sans); letter-spacing: -.01em; color: var(--paper); }
+.gem-star { width: 17px; height: 17px; fill: var(--paper); }
 .pl-bar { position: relative; height: 4px; border-radius: 2px; background: var(--line); }
 .pl-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--paper); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
 .pl-bar s { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 1px; background: var(--ash); will-change: opacity; }
 .pl-time { display: flex; justify-content: space-between; margin-top: 14px; font: 500 12px/1 var(--mono); letter-spacing: .04em; color: var(--ash); font-variant-numeric: tabular-nums; }
-.prompt { height: 58px; margin-top: -29px; border: 1px solid var(--line); border-radius: 29px; background: var(--coal); display: flex; align-items: center; padding: 0 24px; }
-.pr-text { font: 500 14px/1 var(--mono); letter-spacing: .01em; color: var(--paper); white-space: pre; }
+/* время и счётчик меняются почти каждый кадр: их перенабор не трогает раскладку вокруг */
+.pl-cur, .ct-num { contain: layout; }
+.prompt { position: relative; border: 1px solid var(--line); border-radius: 24px; background: var(--coal); padding: 17px 18px 12px 20px; }
+.pr-line { position: relative; height: 22px; display: flex; align-items: center; overflow: hidden; }
+/* подсказка начинается после места каретки: точка садится в поле перед ней, а не поверх букв */
+.pr-ph { position: absolute; left: 27px; top: 50%; transform: translateY(-50%); font: 400 16px/1 var(--sans); color: var(--ash); white-space: nowrap; opacity: 0; }
+.pr-text { font: 400 16px/1 var(--sans); color: var(--paper); white-space: pre; }
+.pr-mask { position: absolute; left: 0; top: 0; bottom: 0; right: 0; background: var(--coal); will-change: transform; }
+.pr-ph { z-index: 1; }
+.pr-tools { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.pr-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; }
+.pr-btn:first-child { margin-left: -6px; border: 1px solid var(--line); }
+.pr-btn svg { width: 18px; height: 18px; fill: none; stroke: var(--smoke); stroke-width: 1.7; stroke-linecap: round; }
 @media (min-width: 860px) {
   .watch-copy { top: calc(64px + 9vh); }
-  .pr-text { font-size: 17px; }
-  .prompt { height: 68px; margin-top: -34px; border-radius: 34px; padding: 0 32px; }
+  .pr-text, .pr-ph { font-size: 18px; }
+  .pr-ph { left: 30px; }
+  .pr-line { height: 26px; }
+  .prompt { border-radius: 28px; padding: 22px 22px 14px 26px; }
+  .gem-top { font-size: 19px; margin-bottom: 16px; }
+  .gem-star { width: 19px; height: 19px; }
 }
+/* низкий телефон: окно Gemini чуть ниже, чтобы подпись над ним не наезжала, пока въезжает */
+@media (orientation: portrait) and (max-height: 600px) { .gem { top: 70%; } .gem-top { margin-bottom: 10px; } }
 html:not(.js) .watch .stage, .reduced .watch .stage { display: flex; flex-direction: column; justify-content: center; gap: 64px; padding: 96px var(--pad); }
 html:not(.js) .watch-copy, .reduced .watch-copy { position: static; opacity: 1; }
-html:not(.js) .player, html:not(.js) .prompt, .reduced .player, .reduced .prompt { display: none; }
+html:not(.js) .player, html:not(.js) .gem, .reduced .player, .reduced .gem { display: none; }
 
 /* 6 · проверка: настоящий телефон, лента проверок, точка отмечает строку */
 .check .stage {
@@ -310,7 +339,11 @@ html:not(.js) .check .stage, .reduced .check .stage { min-height: 100svh; }
   .watch-copy .h2 { font-size: min(var(--fs-h2), 10vh); }
   .watch-copy .h2 br { display: none; }
   .watch-copy .lead { font-size: 15px; max-width: 52ch; }
-  .player, .prompt { top: 76%; width: min(70vw, 760px); margin-left: calc(min(70vw, 760px) / -2); }
+  .player { top: 76%; width: min(70vw, 760px); margin-left: calc(min(70vw, 760px) / -2); }
+  .gem { top: 70%; width: min(64vw, 600px); margin-left: calc(min(64vw, 600px) / -2); }
+  .gem-top { margin-bottom: 8px; font-size: 15px; }
+  .prompt { padding-top: 12px; padding-bottom: 8px; }
+  .pr-tools { margin-top: 8px; }
   .check .stage {
     grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "head phone" "count phone";
     justify-items: start; column-gap: 40px; row-gap: 14px; padding-top: 64px; padding-bottom: 16px;
@@ -332,6 +365,12 @@ html:not(.js) .check .stage, .reduced .check .stage { min-height: 100svh; }
 html:not(.js) .ct-plus, .reduced .ct-plus { opacity: 1; }
 
 /* ---------- обычные блоки ---------- */
+/* точка в конце заголовка: без сигнала это обычная точка Geist (квадратная, 0,16 em на жирном),
+   с сигналом поверх неё загорается красный огонёк, и сигнал «ставит точку» в разделе */
+.stop { position: relative; display: inline-block; width: .16em; height: .15em; margin: 0 .035em 0 .03em; }
+.stop b { position: absolute; inset: 0; background: currentColor; }
+.stop i { position: absolute; left: 50%; top: 50%; width: .2em; height: .2em; margin: -.1em 0 0 -.1em; border-radius: 50%; background: var(--signal); opacity: 0; }
+.reduced .stop i, html:not(.js) .stop i { display: none; }
 .block { position: relative; padding: clamp(120px, 18vh, 200px) 0; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
 .reveal { transition: opacity 1s var(--ease), transform 1s var(--ease); }
