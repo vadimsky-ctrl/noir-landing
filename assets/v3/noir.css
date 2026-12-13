@@ -1,4 +1,4 @@
-/* Noir — лендинг v3 «Simplify». Бренд-кит 2026: Ночь, Бумага, одна красная точка на кадр.
+/* Noir: лендинг v3 «Simplify». Бренд-кит 2026: Ночь, Бумага, одна красная точка на кадр.
    Сцены с прокруткой ведёт noir.js; без JS и при «уменьшить движение» страница статична. */
 
 @font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; }
   transform: translate3d(-300px, -300px, 0) scale(.1);
 }
 .twin i, .twin-s i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--signal); }
-/* «дыхание» только у той, что сейчас видна: бесконечные анимации на невидимых слоях — лишняя работа каждый кадр */
+/* «дыхание» только у той, что сейчас видна: бесконечные анимации на невидимых слоях дают лишнюю работу каждый кадр */
 .twin.twin-on i, .twin-s.twin-on i { animation: beat 2.6s ease-in-out infinite; }
 /* двойник в знаке: ровно на месте круга (cx 35, cy 39.5, r 9 в сетке 70×80) */
 .hero-slot, .final-mark { position: relative; }
@@ -132,13 +132,21 @@ html:not(.js) .stage, .reduced .stage { position: relative; height: auto; min-he
 .hero-slot svg { width: 100%; height: 100%; }
 .hero-slot path { fill: var(--paper); }
 .hero-slot circle { fill: var(--signal); }
-/* в покое — векторный знак из разметки; в движении знак рисует холст */
+/* в покое виден векторный знак из разметки; в движении знак рисует холст */
 .hero-moving .hero-slot svg { visibility: hidden; }
 .hero .lead { margin-top: 18px; max-width: 26ch; }
-.cta-row { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 34px; }
+.cta-row { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 30px; }
+/* три крючка под подзаголовком: тема жирно, польза мелко */
+.hooks { list-style: none; display: flex; justify-content: center; margin: 24px 0 0; padding: 0; }
+.hooks li { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 clamp(11px, 3vw, 28px); border-left: 1px solid var(--line); }
+.hooks li:first-child { border-left: 0; }
+.hooks b { font: 600 15px/1.15 var(--sans); letter-spacing: -.01em; color: var(--paper); white-space: nowrap; }
+.hooks span { font: 500 11.5px/1.15 var(--mono); letter-spacing: .04em; color: var(--ash); white-space: nowrap; }
+@media (max-width: 359px) { .hooks b { font-size: 13.5px; } .hooks span { font-size: 10.5px; } }
+@media (min-width: 860px) { .hooks { margin-top: 30px; } .hooks b { font-size: 17px; } .hooks span { font-size: 12.5px; } }
 .cta-note { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ash); }
 
-/* 2 · шум: прозрачная сцена наезжает на последний экран знака — без пустой прокрутки между ними */
+/* 2 · шум: прозрачная сцена наезжает на последний экран знака, без пустой прокрутки между ними */
 .js:not(.reduced) .noise { margin-top: calc(-1 * var(--vh)); }
 .noise-field { position: absolute; inset: 0; pointer-events: none; }
 .noise-field span {
@@ -191,7 +199,7 @@ html:not(.js) .tower .stage, .reduced .tower .stage { min-height: 100svh; }
 .rt-base { stroke: var(--line); stroke-width: 1.5; }
 .rt-lit { stroke: var(--paper); stroke-width: 1.5; }
 .rt-p1.dead { stroke-dasharray: 3 7; }
-/* горящий путь нарисован целиком один раз; видимую часть открывает окно из двух встречных сдвигов —
+/* горящий путь нарисован целиком один раз; видимую часть открывает окно из двух встречных сдвигов:
    только трансформации, без перерисовки линий в каждом кадре */
 .rt-rev, .rt-rev-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .rt-rev { overflow: hidden; will-change: transform, opacity; transform: translate3d(0, -100%, 0); }
@@ -212,6 +220,7 @@ html:not(.js) .tower .stage, .reduced .tower .stage { min-height: 100svh; }
 .node.dead b { color: var(--ash); text-decoration: line-through; text-decoration-thickness: 1px; }
 .node.dead i { visibility: hidden; }
 .node.dead span::after { content: "закрыт"; position: absolute; bottom: 0; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ash); }
+:lang(en) .node.dead span::after { content: "blocked"; }
 .node.dead.lab-l span::after { right: 0; } .node.dead.lab-r span::after { left: 0; }
 .node.dead.lab-t span::after, .node.dead.lab-b span::after { left: 50%; transform: translateX(-50%); }
 .route-say { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: max(40px, 7vh); min-height: 3.2em; text-align: center; }
@@ -229,26 +238,98 @@ html:not(.js) .route .stage, .reduced .route .stage { display: flex; flex-direct
 html:not(.js) .route-say p, .reduced .route-say p { position: static; opacity: 1; margin: 0 0 10px; text-align: left; }
 html:not(.js) .route-say p[data-say="2"], .reduced .route-say p[data-say="2"] { display: none; }
 
-/* 5 · проверка */
-.check .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 5vh, 56px); padding: 88px var(--pad) 40px; }
-.check-ring { position: relative; width: clamp(190px, 30vh, 320px); aspect-ratio: 1; flex: none; }
-.check-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-.check-ring circle { fill: none; stroke-width: 1.5; }
-.ck-base { stroke: var(--line); }
-.ck-lit { stroke: var(--paper); stroke-linecap: round; }
-.check-clock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.ck-t { font: 500 clamp(30px, 4.6vh, 44px)/1 var(--mono); letter-spacing: .02em; color: var(--paper); font-variant-numeric: tabular-nums; }
-.ck-ok { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ash); opacity: 0; transition: opacity .4s var(--ease); }
-.check-ring.done .ck-ok { opacity: 1; }
-.check-copy { display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
-.check-copy .lead { max-width: 34ch; }
+/* 4 · YouTube и Gemini: точка ведёт ролик, потом печатает запрос */
+.watch .stage { background: var(--night); }
+.watch-copy {
+  position: absolute; left: var(--pad); right: var(--pad); top: calc(64px + clamp(20px, 7vh, 96px));
+  display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center;
+  opacity: 0; will-change: opacity, transform;
+}
+.watch-copy .lead { max-width: 30ch; }
+.watch-copy .h2 { font-size: min(var(--fs-h2), 11.5vh); }
+.player, .prompt { position: absolute; left: 50%; top: 66%; width: min(84vw, 760px); margin-left: calc(min(84vw, 760px) / -2); opacity: 0; will-change: opacity; }
+.pl-bar { position: relative; height: 4px; border-radius: 2px; background: var(--line); }
+.pl-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--paper); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+.pl-bar s { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 1px; background: var(--ash); will-change: opacity; }
+.pl-time { display: flex; justify-content: space-between; margin-top: 14px; font: 500 12px/1 var(--mono); letter-spacing: .04em; color: var(--ash); font-variant-numeric: tabular-nums; }
+.prompt { height: 58px; margin-top: -29px; border: 1px solid var(--line); border-radius: 29px; background: var(--coal); display: flex; align-items: center; padding: 0 24px; }
+.pr-text { font: 500 14px/1 var(--mono); letter-spacing: .01em; color: var(--paper); white-space: pre; }
 @media (min-width: 860px) {
-  .check .stage { flex-direction: row-reverse; justify-content: center; gap: clamp(56px, 8vw, 140px); }
-  .check-ring { width: clamp(260px, 30vw, 400px); }
+  .watch-copy { top: calc(64px + 9vh); }
+  .pr-text { font-size: 17px; }
+  .prompt { height: 68px; margin-top: -34px; border-radius: 34px; padding: 0 32px; }
 }
-@media (max-width: 859px) {
-  .check-copy { align-items: center; text-align: center; }
+html:not(.js) .watch .stage, .reduced .watch .stage { display: flex; flex-direction: column; justify-content: center; gap: 64px; padding: 96px var(--pad); }
+html:not(.js) .watch-copy, .reduced .watch-copy { position: static; opacity: 1; }
+html:not(.js) .player, html:not(.js) .prompt, .reduced .player, .reduced .prompt { display: none; }
+
+/* 6 · проверка: настоящий телефон, лента проверок, точка отмечает строку */
+.check .stage {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
+  justify-items: center; align-content: center; gap: clamp(16px, 3vh, 32px);
+  padding: calc(64px + clamp(12px, 3vh, 40px)) var(--pad) clamp(24px, 4vh, 56px);
 }
+.check-head { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+/* «Настоящий Android.» ≈ 8,7 em: две строки на любом телефоне, а не четыре */
+.check-head .h2 { font-size: min(var(--fs-h2), calc((100vw - 2 * var(--pad)) / 9.2), 10vh); }
+.check-lead { max-width: 34ch; }
+.phone { position: relative; width: min(80vw, 340px); height: clamp(200px, 33vh, 440px); border: 1.5px solid var(--line); border-radius: 30px; background: var(--coal); overflow: hidden; }
+.ph-bar { position: absolute; left: 0; right: 0; top: 16px; display: flex; justify-content: space-between; padding: 0 22px; font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ash); }
+.feed { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; overflow: hidden; }
+.feed::before, .feed::after { content: ""; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.feed::before { top: 0; height: 30%; background: linear-gradient(var(--coal), rgba(20, 20, 22, 0)); }
+.feed::after { bottom: 0; height: 26%; background: linear-gradient(rgba(20, 20, 22, 0), var(--coal)); }
+.feed-pend, .feed-done { position: absolute; left: 0; right: 0; overflow: hidden; }
+.feed-pend { bottom: 0; }
+.feed-done { top: 0; }
+.feed-list { list-style: none; margin: 0; padding: 0 16px 0 38px; will-change: transform; }
+.feed-list li { position: relative; height: 28px; font: 500 12px/28px var(--mono); letter-spacing: .02em; color: var(--smoke); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed-list li::before { content: "✓"; position: absolute; left: -20px; color: var(--paper); }
+.feed-pend li { color: #45444b; }
+.feed-pend li::before { content: "·"; left: -18px; color: #45444b; }
+.count { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.ct-num { font: 600 clamp(44px, 7vh, 88px)/1 var(--sans); letter-spacing: -.045em; color: var(--paper); font-variant-numeric: tabular-nums; }
+.ct-plus { font: 600 clamp(30px, 4.6vh, 56px)/1 var(--sans); color: var(--paper); }
+.ct-lab { margin-left: 10px; font: 500 12px/1.25 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ash); max-width: 11ch; }
+@media (max-width: 859px) and (max-height: 760px) { .check-lead { display: none; } }
+@media (min-width: 860px) {
+  .check .stage {
+    grid-template-columns: minmax(0, 760px) auto; grid-template-rows: auto auto;
+    grid-template-areas: "head phone" "count phone"; justify-content: center; justify-items: start;
+    column-gap: clamp(56px, 8vw, 140px); row-gap: 40px;
+  }
+  .check-head { grid-area: head; align-items: flex-start; text-align: left; align-self: end; }
+  .check-head .h2 { font-size: min(5.2vw, 9vh, 80px); }
+  .count { grid-area: count; justify-content: flex-start; align-self: start; }
+  .phone { grid-area: phone; width: 360px; height: min(68vh, 600px); }
+  .feed-list li { font-size: 13px; }
+}
+html:not(.js) .check .stage, .reduced .check .stage { min-height: 100svh; }
+@media (orientation: landscape) and (max-height: 559px) {
+  .watch-copy { top: calc(56px + 2vh); gap: 10px; }
+  .watch-copy .h2 { font-size: min(var(--fs-h2), 10vh); }
+  .watch-copy .h2 br { display: none; }
+  .watch-copy .lead { font-size: 15px; max-width: 52ch; }
+  .player, .prompt { top: 76%; width: min(70vw, 760px); margin-left: calc(min(70vw, 760px) / -2); }
+  .check .stage {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "head phone" "count phone";
+    justify-items: start; column-gap: 40px; row-gap: 14px; padding-top: 64px; padding-bottom: 16px;
+  }
+  .check-head { grid-area: head; align-items: flex-start; text-align: left; align-self: end; gap: 10px; }
+  .check-head .h2 { font-size: min(4.3vw, 8.5vh); }
+  .check-lead { display: none; }
+  .count { grid-area: count; align-self: start; }
+  .phone { grid-area: phone; width: min(38vw, 330px); height: calc(100% - 8px); align-self: stretch; }
+  /* знак в покое меньше, подпись в одну строку: первый экран целиком в высоту телефона боком */
+  .hero-copy { padding-top: 60px; padding-bottom: 10px; }
+  .hero-slot { height: clamp(64px, 19vh, 120px); margin-bottom: 12px; }
+  .hero .h1 { font-size: min(var(--fs-hero), 13vh); }
+  .hero .lead { margin-top: 8px; max-width: none; font-size: 15px; }
+  .hooks { margin-top: 12px; }
+  .cta-row { margin-top: 14px; }
+  .cta-note { display: none; }
+}
+html:not(.js) .ct-plus, .reduced .ct-plus { opacity: 1; }
 
 /* ---------- обычные блоки ---------- */
 .block { position: relative; padding: clamp(120px, 18vh, 200px) 0; }

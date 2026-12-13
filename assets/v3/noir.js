@@ -1,12 +1,12 @@
-/* Noir — лендинг v3 «Simplify».
+/* Noir: лендинг v3 «Simplify».
  *
- * Одна красная точка на кадр — главное правило бренда — стало сюжетом страницы:
+ * Главное правило бренда, одна красная точка на кадр, стало сюжетом страницы:
  * точка-сигнал (#signal) одна на весь сайт, и прокрутка водит её по сценам.
  * Знак n → вход в тоннель → сквозь шум → в огонь вышки → по схеме с отказом входа →
  * по кругу проверки → индикатор тарифа → обратно в знак.
  *
- * Каждая сцена: measure() на ресайз, read(rect) — только чтение геометрии,
- * update(p, rect, top, now, e, rawP) — только запись стилей; возвращает цель точки {x, y, r, o}
+ * Каждая сцена: measure() на ресайз, read(rect): только чтение геометрии,
+ * update(p, rect, top, now, e, rawP): только запись стилей; возвращает цель точки {x, y, r, o}
  * в координатах окна (и двойника в координатах сцены) или null. Точкой владеет сцена,
  * через которую проходит середина экрана. Смена владельца или скачок цели превращаются
  * в смещение, которое гаснет за ~0,2 с: точка перелетает, а не телепортируется.
@@ -27,6 +27,26 @@
 
   var W = window.innerWidth, H = window.innerHeight;
   var scenes = [];
+  var LANG = (root.getAttribute('lang') || 'ru').slice(0, 2) === 'en' ? 'en' : 'ru';
+  var T = {
+    ru: {
+      words: ['блокировка', 'белый список', 'замедление', '403 Forbidden', 'ERR_CONNECTION_RESET', 'таймаут', 'ТСПУ', 'DPI',
+        'нет сети', 'шатдаун', 'RST', 'сайт недоступен', 'VPN отключён', 'packet loss', 'фильтр', 'ERR_TIMED_OUT',
+        'ошибка соединения', '503', '0 Мбит/с', 'соединение сброшено', 'SNI', 'throttling', 'WireGuard ✕', 'OpenVPN ✕',
+        'доступ ограничен', 'handshake failed', 'no route to host', 'ERR_QUIC_PROTOCOL_ERROR', '1 Кбит/с', 'отказано'],
+      term: { 1: 'за месяц', 3: 'за 3 месяца', 6: 'за 6 месяцев', 12: 'за год' },
+      total: function (n, m) { return fmt(n) + ' ₽ ' + T.term[m]; }
+    },
+    en: {
+      words: ['blocked', 'whitelist only', 'throttled', '403 Forbidden', 'ERR_CONNECTION_RESET', 'timeout', 'TSPU', 'DPI',
+        'no network', 'shutdown', 'RST', 'site unavailable', 'VPN disconnected', 'packet loss', 'filtered', 'ERR_TIMED_OUT',
+        'connection error', '503', '0 Mbps', 'connection reset', 'SNI', 'throttling', 'WireGuard ✕', 'OpenVPN ✕',
+        'access restricted', 'handshake failed', 'no route to host', 'ERR_QUIC_PROTOCOL_ERROR', '1 kbps', 'denied'],
+      term: { 1: 'per month', 3: 'for 3 months', 6: 'for 6 months', 12: 'per year' },
+      total: function (n, m) { return '₽' + fmt(n) + ' ' + T.term[m]; }
+    }
+  }[LANG];
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : ' '); }
   var portraitQ = window.matchMedia('(orientation: portrait)');
   function cssVar(name, dflt) { return (getComputedStyle(root).getPropertyValue(name) || '').trim() || dflt; }
   // какой кадр выбрал <picture>: по фактическому файлу, а не по догадке об ориентации
@@ -45,11 +65,11 @@
 
   /* ================= сцена 1: знак → тоннель =================
      Знак и завеса рисуются на холсте: один заливочный проход на кадр вместо пересборки
-     полноэкранного SVG. В покое виден векторный знак из разметки — чёткий на любом экране. */
+     полноэкранного SVG. В покое виден векторный знак из разметки, чёткий на любом экране. */
   function heroScene(el) {
     var stage = $('.stage', el), cv = $('.hero-cv', el), ctx = cv.getContext('2d');
     var photo = $('.hero-photo', el), img = $('img', photo), shade = $('.hero-shade', el);
-    var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), fade = $$('.h1, .lead, .cta-row', el);
+    var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), fade = $$('.h1, .lead, .hooks, .cta-row', el);
     var NIGHT = cssVar('--night', '#0A0A0B'), PAPER = cssVar('--paper', '#F2F1EE');
     var IW = 1440, IH = 2580, LX = .5008, LY = .4994;          // красный огонь в конце тоннеля
     var sw = 0, sh = 0, dpr = 1, rest = { x: 0, y: 0, u: 1 }, cover = 1;
@@ -132,10 +152,7 @@
   function noiseScene(el) {
     var stage = $('.stage', el), field = $('.noise-field', el);
     var A = $('.noise-a', el), B = $('.noise-b', el), sub = $('.noise-sub', el);
-    var WORDS = ['блокировка', 'белый список', 'замедление', '403 Forbidden', 'ERR_CONNECTION_RESET', 'таймаут', 'ТСПУ', 'DPI',
-      'нет сети', 'шатдаун', 'RST', 'сайт недоступен', 'VPN отключён', 'packet loss', 'фильтр', 'ERR_TIMED_OUT',
-      'ошибка соединения', '503', '0 Мбит/с', 'соединение сброшено', 'SNI', 'throttling', 'WireGuard ✕', 'OpenVPN ✕',
-      'доступ ограничен', 'handshake failed', 'no route to host', 'ERR_QUIC_PROTOCOL_ERROR', '1 Кбит/с', 'отказано'];
+    var WORDS = T.words;
     var items = [], sw = 0, sh = 0, small = null, bandA = { t: 0, b: 0 }, bandS = { t: 0, b: 0 }, hidden = true;
 
     function build() {
@@ -235,7 +252,7 @@
   }
 
   /* ================= сцена 4: как устроено =================
-     Пути строятся один раз на ресайз. Точки вдоль пути — таблица, посчитанная заранее: вызов
+     Пути строятся один раз на ресайз. Точки вдоль пути берутся из таблицы, посчитанной заранее: вызов
      getPointAtLength посреди кадра заставлял браузер пересчитывать стили и ронял кадры на телефоне. */
   function routeScene(el) {
     var stage = $('.stage', el), map = $('.route-map', el), svgs = $$('.route-svg', el), headEl = $('.route-head', el);
@@ -266,8 +283,8 @@
       var k = f - i;
       return { x: T.x[i] + (T.x[i + 1] - T.x[i]) * k, y: T.y[i] + (T.y[i + 1] - T.y[i]) * k };
     }
-    // путь монотонен по своей оси (вниз на телефоне, вправо на ноутбуке): горящая часть до длины d —
-    // ровно то, что лежит до точки d по этой оси. Окно сдвигается, содержимое — встречно и стоит на месте.
+    // путь монотонен по своей оси (вниз на телефоне, вправо на ноутбуке): горящая часть до длины d
+    // и есть ровно то, что лежит до точки d по этой оси. Окно сдвигается, содержимое сдвигается встречно и стоит на месте.
     function reveal(outer, inner, c) {
       if (wide) {
         outer.style.transform = 'translate3d(' + f1(c - sw) + 'px,0,0)';
@@ -282,10 +299,10 @@
       for (var j = 0; j < svgs.length; j++) svgs[j].setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
       var sr = stage.getBoundingClientRect();
       var headB = headEl.getBoundingClientRect().bottom - sr.top;
-      // верх подписи под схемой: самая высокая из строк (финальная — в три строки)
+      // верх подписи под схемой: самая высокая из строк (финальная в три строки)
       var sayT = sh;
       for (var i = 0; i < says.length; i++) sayT = Math.min(sayT, says[i].getBoundingClientRect().top - sr.top);
-      // широкая схема: ноутбук, а на телефоне боком — иначе узлам не хватает высоты
+      // широкая схема: ноутбук, а на телефоне боком, иначе узлам не хватает высоты
       wide = sw / sh > 1.05 && (sw >= 860 || sh < 560);
       var side;
       if (wide) {
@@ -360,26 +377,90 @@
     return { el: el, stage: stage, measure: measure, update: update };
   }
 
-  /* ================= сцена 5: каждые 15 минут ================= */
-  function checkScene(el) {
-    var stage = $('.stage', el), ring = $('.check-ring', el), lit = $('.ck-lit', el), tEl = $('.ck-t', el), twin = $('.twin', el);
-    var C = 2 * Math.PI * 92, box = { x: 0, y: 0, R: 0 }, txt = '', done = null;
-    lit.style.strokeDasharray = C + ' ' + C;
+  /* ================= сцена 4: YouTube без рекламы, Gemini работает =================
+     Точка сначала головка ролика: идёт по полосе, метки рекламных вставок гаснут перед ней.
+     Потом перелетает в строку запроса и становится кареткой: текст печатается прокруткой. */
+  function watchScene(el) {
+    var stage = $('.stage', el), A = $('.watch-a', el), B = $('.watch-b', el);
+    var player = $('.player', el), bar = $('.pl-bar', el), fill = $('.pl-fill', el), marks = $$('.pl-bar s', el), tcur = $('.pl-cur', el);
+    var prompt = $('.prompt', el), ptext = $('.pr-text', el), twin = $('.twin', el);
+    var TEXT = prompt.getAttribute('data-text') || '', DUR = 767;     // 12:47
+    var sw = 0, sh = 0, g = { x0: 0, w: 1, y: 0, px: 0, py: 0, adv: 8 }, st = {}, shownN = -1, shownT = '';
+    var mpos = marks.map(function (m) { return parseFloat(m.style.left) / 100; });
+
     function measure() {
-      var sr = stage.getBoundingClientRect(), rr = ring.getBoundingClientRect();
-      box = { x: rr.left - sr.left + rr.width / 2, y: rr.top - sr.top + rr.height / 2, R: rr.width / 2 * 92 / 100 };
+      sw = stage.clientWidth; sh = stage.clientHeight;
+      var sr = stage.getBoundingClientRect(), br = bar.getBoundingClientRect(), pr = prompt.getBoundingClientRect();
+      // ширина знака моноширинного шрифта: строка из 20 знаков / 20, без замеров в кадре
+      var probe = ptext.cloneNode(); probe.textContent = '00000000000000000000';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+      prompt.appendChild(probe); var adv = probe.getBoundingClientRect().width / 20; prompt.removeChild(probe);
+      var tr = ptext.getBoundingClientRect();
+      g = { x0: br.left - sr.left, w: br.width, y: br.top - sr.top + br.height / 2,
+        px: tr.left - sr.left, py: pr.top - sr.top + pr.height / 2, adv: adv || 8 };
+      st = {}; shownN = -1;
+    }
+    function set(k, v, fn) { if (st[k] !== v) { st[k] = v; fn(v); } }
+    function update(p, r, top) {
+      var f = ss(.06, .46, p);                                   // ход ролика
+      var swp = ss(.47, .6, p);                                  // перелёт в строку запроса
+      var typ = ss(.6, .9, p), n = Math.round(TEXT.length * typ);
+      // тексты: A уезжает вверх, B приходит снизу
+      set('oA', ss(0, .08, p) * (1 - ss(.44, .52, p)), function (v) { A.style.opacity = v; });
+      set('tA', f1(lerp(22, -22, ss(0, .52, p))), function (v) { A.style.transform = 'translate3d(0,' + v + 'px,0)'; });
+      set('oB', ss(.54, .62, p), function (v) { B.style.opacity = v; });
+      set('tB', f1(lerp(22, 0, ss(.54, .66, p))), function (v) { B.style.transform = 'translate3d(0,' + v + 'px,0)'; });
+      set('pl', ss(.02, .1, p) * (1 - ss(.5, .58, p)), function (v) { player.style.opacity = v; });
+      set('pr', ss(.54, .62, p), function (v) { prompt.style.opacity = v; });
+      set('fill', f, function (v) { fill.style.transform = 'scaleX(' + v.toFixed(4) + ')'; });
+      for (var i = 0; i < marks.length; i++) set('m' + i, 1 - ss(mpos[i] - .05, mpos[i] - .01, f), function (v) { marks[i].style.opacity = v; });
+      var sec = Math.round(DUR * f), t = Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2);
+      if (t !== shownT) { tcur.textContent = t; shownT = t; }
+      if (n !== shownN) { ptext.textContent = TEXT.slice(0, n); shownN = n; }
+      // точка: головка ролика → каретка запроса
+      var hx = g.x0 + g.w * f, hy = g.y;
+      var cx = g.px + n * g.adv + 7, cy = g.py;
+      var k = inout(swp);
+      var lx = lerp(hx, cx, k), ly = lerp(hy, cy, k);
+      return { x: r.left + lx, y: top + ly, r: lerp(7, 5, k), o: 1, glide: .2, twin: twin, lx: lx, ly: ly };
+    }
+    return { el: el, stage: stage, measure: measure, update: update };
+  }
+
+  /* ================= сцена 6: проверка в масштабе =================
+     Настоящий телефон со стенда: лента проверок бежит вверх, точка стоит на границе
+     «проверено / в очереди» и отмечает каждую строку. Обе ленты двигает одна трансформация. */
+  function checkScene(el) {
+    var stage = $('.stage', el), feed = $('.feed', el), list = $('.feed-list', el), num = $('.ct-num', el), plus = $('.ct-plus', el), twin = $('.twin', el);
+    var TOTAL = parseInt(num.textContent, 10) || 700, LINE = 28;
+    // ожидание и готово: одна и та же лента в двух окнах, граница между ними и есть курсор
+    var pend = document.createElement('div'), done = document.createElement('div');
+    pend.className = 'feed-pend'; done.className = 'feed-done';
+    var list2 = list.cloneNode(true);
+    list.parentNode.insertBefore(pend, list); pend.appendChild(list); done.appendChild(list2); feed.appendChild(done);
+    var n = list.children.length, g = { fx: 0, fy: 0, fh: 1, cur: 0 }, shown = -1, st = {};
+
+    function measure() {
+      var sr = stage.getBoundingClientRect(), fr = feed.getBoundingClientRect();
+      g = { fx: fr.left - sr.left, fy: fr.top - sr.top, fh: fr.height, cur: Math.round(fr.height * .56) };
+      done.style.height = g.cur + 'px';
+      pend.style.top = g.cur + 'px';
+      st = {};
     }
     function update(p, r, top) {
-      var f = ss(.1, .84, p);
-      lit.style.strokeDashoffset = C * (1 - f);
-      var left = Math.round(900 * (1 - f));
-      var s = f >= 1 ? '✓' : ('0' + Math.floor(left / 60)).slice(-2) + ':' + ('0' + left % 60).slice(-2);
-      if (s !== txt) { tEl.textContent = s; txt = s; }
-      var d = f >= 1;
-      if (d !== done) { ring.classList.toggle('done', d); done = d; }
-      var th = -Math.PI / 2 + 2 * Math.PI * f;
-      var lx = box.x + box.R * Math.cos(th), ly = box.y + box.R * Math.sin(th);
-      return { x: r.left + lx, y: top + ly, r: 6, o: 1, glide: .22, twin: twin, lx: lx, ly: ly };
+      var f = ss(.04, .9, p);
+      var off = f * n * LINE;                                  // сколько строк ушло за курсор
+      if (st.off !== off) {
+        st.off = off;
+        list2.style.transform = 'translate3d(0,' + f1(g.cur - off) + 'px,0)';
+        list.style.transform = 'translate3d(0,' + f1(-off) + 'px,0)';
+      }
+      var c = Math.round(TOTAL * ss(.04, .82, p));
+      if (c !== shown) { num.textContent = c; shown = c; }
+      var pl = ss(.8, .86, p);
+      if (st.pl !== pl) { st.pl = pl; plus.style.opacity = pl; }
+      var lx = g.fx + 19, ly = g.fy + g.cur;
+      return { x: r.left + lx, y: top + ly, r: 5, o: 1, glide: .22, twin: twin, lx: lx, ly: ly };
     }
     return { el: el, stage: stage, measure: measure, update: update };
   }
@@ -387,10 +468,7 @@
   /* ================= тариф: точка = выбранный срок ================= */
   function priceScene(el) {
     var btns = $$('.seg button', el), num = $('.pp-num', el), sum = $('.pt-sum', el), off = $('.pt-off', el);
-    var WORD = { 1: 'за месяц', 3: 'за 3 месяца', 6: 'за 6 месяцев', 12: 'за год' };
     var cur = btns[0], anchor = null, shown = 249, tween = 0, jumped = false;
-
-    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
     function select(b, focus) {
       if (b === cur) return;
       cur.setAttribute('aria-checked', 'false'); cur.tabIndex = -1;
@@ -398,7 +476,7 @@
       if (focus) b.focus();
       cur = b; jumped = true;
       var to = +b.getAttribute('data-per'), from = shown, t0 = performance.now();
-      sum.textContent = fmt(+b.getAttribute('data-total')) + ' ₽ ' + WORD[b.getAttribute('data-m')];
+      sum.textContent = T.total(+b.getAttribute('data-total'), b.getAttribute('data-m'));
       off.textContent = b.getAttribute('data-off') || '';
       cancelAnimationFrame(tween);
       if (REDUCED) { num.textContent = to; shown = to; return; }
@@ -534,7 +612,7 @@
         var e = clamp((stageH - r.top) / stageH);
         if (!s.sm) { s.sp = p; s.se = e; s.sm = true; }
         else {
-          // сцена не прилипла (едет сама) — догоняем быстро, чтобы она уезжала уже в конечном виде
+          // сцена не прилипла (едет сама): догоняем быстро, чтобы она уезжала уже в конечном виде
           var kk = 1 - Math.exp(-dt / (p <= 0 || p >= 1 ? .05 : TAU));
           s.sp += (p - s.sp) * kk; s.se += (e - s.se) * kk;
           if (s.sp < p - MAXLAG) s.sp = p - MAXLAG; else if (s.sp > p + MAXLAG) s.sp = p + MAXLAG;
@@ -557,7 +635,7 @@
   }
 
   // На iPhone панель Safari при прокрутке сворачивается и шлёт resize. Высота сцен задана
-  // через lvh и от этого не меняется, поэтому полный пересчёт — только при настоящей смене
+  // через lvh и от этого не меняется, поэтому полный пересчёт делается только при настоящей смене
   // размеров; иначе он попадает ровно на начало прокрутки и даёт рывок.
   var sizeKey = '';
   function measureAll(force) {
@@ -577,7 +655,7 @@
   function measureSoon() { if (!mq) mq = requestAnimationFrame(function () { mq = 0; measureAll(true); }); }
 
   var nav = $('#nav'), navSolid = null;
-  var MAKERS = { hero: heroScene, noise: noiseScene, tower: towerScene, route: routeScene, check: checkScene, price: priceScene, final: finalScene };
+  var MAKERS = { hero: heroScene, noise: noiseScene, tower: towerScene, watch: watchScene, route: routeScene, check: checkScene, price: priceScene, final: finalScene };
 
   if (!REDUCED) {
     $$('[data-scene]').forEach(function (el) {
@@ -594,11 +672,11 @@
       if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measureSoon);
     }
     window.addEventListener('load', function () { measureAll(true); });
-    // любой блок, от которого считается раскладка, поменял размер (шрифт, масштаб, перенос строки) —
-    // пересчитать: подписи схемы не должны наезжать на заголовок ни при каком порядке загрузки
+    // любой блок, от которого считается раскладка, поменял размер (шрифт, масштаб, перенос строки):
+    // пересчитать, подписи схемы не должны наезжать на заголовок ни при каком порядке загрузки
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(measureSoon);
-      $$('.hero-slot, .noise-a, .noise-b, .noise-sub, .route-head, .route-say, .check-ring').forEach(function (n) { ro.observe(n); });
+      $$('.hero-slot, .noise-a, .noise-b, .noise-sub, .watch-a, .watch-b, .player, .prompt, .route-head, .route-say, .check-head, .phone').forEach(function (n) { ro.observe(n); });
     }
   } else {
     var pr = $('[data-scene="price"]');
