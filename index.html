@@ -95,7 +95,7 @@
         {
           "@type": "Question",
           "name": "Что такое белые списки?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Режим, в котором мобильный интернет открывает только разрешённые адреса. Обычные VPN в нём не подключаются. У Noir для этого свой обход: 50 ГБ в месяц входят в подписку, на пробе 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: белые списки." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Это когда в регионе «глушат» мобильный интернет: открываются только разрешённые сайты и сервисы, обычные VPN не подключаются. У Noir для этого свой обход, он работает почти у всех операторов: 50 ГБ в месяц входят в подписку, на пробе 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: белые списки." }
         },
         {
           "@type": "Question",
@@ -166,12 +166,12 @@
 <main>
 
   <!-- 1. ЗНАК. Строчная n: вход в тоннель. Прокрутка уводит камеру внутрь. -->
-  <section class="scene hero" id="top" data-scene="hero" style="--len:2.4">
+  <section class="scene hero" id="top" data-scene="hero" style="--len:2">
     <div class="stage">
       <picture class="hero-photo" aria-hidden="true">
-        <source media="(orientation: portrait)" srcset="assets/v3/img/tunnel-v-1080.webp 1080w, assets/v3/img/tunnel-v.webp 1440w" sizes="96vw" type="image/webp">
+        <source media="(orientation: portrait)" srcset="assets/v3/img/tunnel-v-1080.webp 1080w, assets/v3/img/tunnel-v.webp 1440w, assets/v3/img/tunnel-v-1800.webp 1800w" sizes="160vw" type="image/webp">
         <source media="(orientation: portrait)" srcset="assets/v3/img/tunnel-v.jpg">
-        <source srcset="assets/v3/img/tunnel-h-1920.webp 1920w, assets/v3/img/tunnel-h.webp 2880w" sizes="100vw" type="image/webp">
+        <source srcset="assets/v3/img/tunnel-h-1920.webp 1920w, assets/v3/img/tunnel-h.webp 2880w, assets/v3/img/tunnel-h-3840.webp 3840w" sizes="140vw" type="image/webp">
         <img src="assets/v3/img/tunnel-h.jpg" alt="" width="2880" height="1607" decoding="async" fetchpriority="low">
       </picture>
       <canvas class="hero-cv" aria-hidden="true"></canvas>
@@ -223,8 +223,8 @@
       <span class="twin" aria-hidden="true"><i></i></span>
       <div class="tower-copy">
         <span class="label">Белые списки</span>
-        <h2 class="h2">Интернет урезали.<br>А связь есть.</h2>
-        <p class="lead">Когда на мобильном интернете открыто только разрешённое, обычные VPN замолкают. У Noir для этого свой обход: 50&nbsp;ГБ в месяц уже в подписке.</p>
+        <h2 class="h2">Глушат LTE.<br>А связь есть.</h2>
+        <p class="lead">В регионе включили белые списки, и мобильный интернет открывает только разрешённое. Обычные VPN молчат, а обход Noir работает почти у всех операторов. 50&nbsp;ГБ в месяц уже в подписке.</p>
       </div>
     </div>
   </section>
@@ -392,7 +392,7 @@
     <div class="wrap">
       <h2 class="h2 reveal">Вопросы<span class="stop" aria-hidden="true"><b></b><i></i></span></h2>
       <div class="qa">
-        <details><summary>Что такое белые списки?</summary><p>Режим, в котором мобильный интернет открывает только разрешённые адреса. Обычные VPN в нём не подключаются. У Noir для этого свой обход: 50 ГБ в месяц входят в подписку, на пробе 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: <a href="belye-spiski/">белые списки</a>.</p></details>
+        <details><summary>Что такое белые списки?</summary><p>Это когда в регионе «глушат» мобильный интернет: открываются только разрешённые сайты и сервисы, обычные VPN не подключаются. У Noir для этого свой обход, он работает почти у всех операторов: 50 ГБ в месяц входят в подписку, на пробе 8 ГБ. Как проверить этот режим у себя, разобрали отдельно: <a href="belye-spiski/">белые списки</a>.</p></details>
         <details><summary>Почему Noir не отваливается?</summary><p>Сначала трафик идёт на вход в России, потом на выход за границей. Входы стоят у разных хостеров, у карточек есть запасные ветки: если вход закрыли, приложение переключается само, а адрес мы меняем на новый. Каждые 15 минут настоящий телефон с российской симкой проверяет, что всё открывается.</p></details>
         <details><summary>YouTube правда без рекламы?</summary><p>Да, на всех серверах Noir. Отдельный сервер или настройка не нужны.</p></details>
         <details><summary>Gemini работает?</summary><p>Да. Google закрыл Gemini для России, а через Noir он открывается.</p></details>

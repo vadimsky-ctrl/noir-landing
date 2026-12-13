@@ -339,6 +339,9 @@ html:not(.js) .check .stage, .reduced .check .stage { min-height: 100svh; }
   .watch-copy .h2 { font-size: min(var(--fs-h2), 10vh); }
   .watch-copy .h2 br { display: none; }
   .watch-copy .lead { font-size: 15px; max-width: 52ch; }
+  .tower-copy { gap: 12px; }
+  .tower-copy .h2 { font-size: min(var(--fs-h2), 12vh); }
+  .tower-copy .lead { font-size: 15px; max-width: 48ch; }
   .player { top: 76%; width: min(70vw, 760px); margin-left: calc(min(70vw, 760px) / -2); }
   .gem { top: 70%; width: min(64vw, 600px); margin-left: calc(min(64vw, 600px) / -2); }
   .gem-top { margin-bottom: 8px; font-size: 15px; }

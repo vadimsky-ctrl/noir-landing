@@ -71,7 +71,7 @@
     var photo = $('.hero-photo', el), img = $('img', photo), shade = $('.hero-shade', el);
     var slot = $('.hero-slot', el), dotEl = $('.hero-slot .twin-s', el), twinP = $('.twin', stage), fade = $$('.h1, .lead, .hooks, .cta-row', el);
     var NIGHT = cssVar('--night', '#0A0A0B'), PAPER = cssVar('--paper', '#F2F1EE');
-    var IW = 1440, IH = 2580, LX = .5008, LY = .4994;          // красный огонь в конце тоннеля
+    var IW = 1440, IH = 2580, LX = .5001, LY = .5001;          // красный огонь в конце тоннеля
     var sw = 0, sh = 0, dpr = 1, rest = { x: 0, y: 0, u: 1 }, cover = 1;
     var cvOn = false, moving = null, ready = false, last = { x: 0, y: 0, k: 0 };
 
@@ -85,7 +85,7 @@
       rest = { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height * 39.5 / 80, u: r.height / 80 };
       var v = pickV(img, 'tunnel-v', 'tunnel-h');
       IW = img.naturalWidth || (v ? 1440 : 2880); IH = img.naturalHeight || (v ? 2580 : 1607);
-      LX = v ? .5008 : .5009; LY = v ? .4994 : .5;
+      LX = v ? .5001 : .5; LY = v ? .5001 : .5;
       cover = Math.max(sw / IW, sh / IH);
       img.style.width = f1(IW * cover) + 'px';
       img.style.height = f1(IH * cover) + 'px';
@@ -114,7 +114,7 @@
     }
 
     function update(p, r, top, now, e, raw) {
-      var z = inout(ss(.03, .62, p));
+      var z = inout(ss(.04, .82, p));
       var Smax = Math.max(sw, sh) / (18 * rest.u) * 2.6;
       var S = Math.exp(Math.log(Smax) * z);
       var k = rest.u * S;
@@ -127,13 +127,13 @@
       if (show && (cx !== last.x || cy !== last.y || k !== last.k)) { draw(cx, cy, k); last.x = cx; last.y = cy; last.k = k; }
 
       // тоннель за аркой: огонь в конце тоннеля всегда под точкой, камера едет внутрь
-      var kz = lerp(.7, 1.16, ss(.03, .5, p)) + .16 * ss(.5, 1, p);
+      var kz = lerp(.7, 1.16, ss(.04, .62, p)) + .16 * ss(.62, 1, p);
       // не ноль: слой фото готовится заранее, иначе на Android первый показ фото даёт рывок
-      photo.style.opacity = Math.max(.003, ss(.05, .3, p));
+      photo.style.opacity = Math.max(.003, ss(.06, .4, p));
       img.style.transform = 'translate3d(' + f1(cx - LX * IW * cover * kz) + 'px,' + f1(cy - LY * IH * cover * kz) + 'px,0) scale(' + kz.toFixed(4) + ')';
-      shade.style.opacity = ss(.7, .9, p);
+      shade.style.opacity = ss(.8, .95, p);
 
-      var co = 1 - ss(0, .1, p), cyo = -40 * ss(0, .16, p);
+      var co = 1 - ss(0, .14, p), cyo = -40 * ss(0, .22, p);
       for (var i = 0; i < fade.length; i++) {
         fade[i].style.opacity = co;
         fade[i].style.transform = 'translate3d(0,' + f1(cyo * (1 + i * .35)) + 'px,0)';
@@ -142,7 +142,7 @@
 
       if (!ready) { ready = true; root.classList.add('hero-ready'); }
       // в покое точка живёт в круге знака; в наезде её несёт двойник сцены (сцена стоит, точка на месте огня)
-      var rr = lerp(9 * rest.u, 6, ss(.02, .42, p));
+      var rr = lerp(9 * rest.u, 6, ss(.02, .55, p));
       if (z === 0) return { x: r.left + cx, y: top + cy, r: rr, o: 1, twin: dotEl };
       return { x: r.left + cx, y: top + cy, r: rr, o: 1, twin: twinP, lx: cx, ly: cy };
     }
@@ -234,7 +234,7 @@
       sw = stage.clientWidth; sh = stage.clientHeight;
       var v = pickV(img, 'tower-v', 'tower-h');
       var iw = img.naturalWidth || (v ? 1440 : 2880), ih = img.naturalHeight || (v ? 2580 : 1607);
-      var lx = v ? .6810 : .7021, ly = v ? .2512 : .2428;
+      var lx = v ? .6808 : .7026, ly = v ? .2515 : .2355;
       var c = Math.max(sw / iw, sh / ih), dw = iw * c, dh = ih * c;
       light = { x: (sw - dw) / 2 + lx * dw, y: (sh - dh) / 2 + ly * dh };
     }
