@@ -15,16 +15,20 @@
 # и даты на самом лендинге живут в MSK), а не в UTC: иначе возле полуночи
 # sitemap на день расходится с тем, что написано в видимом тексте страницы.
 #
-# Каждая страница живёт парой RU/EN. У обеих в sitemap по три hreflang-ссылки
-# (ru, en и x-default на русский адрес): без них поисковик не свяжет версии.
+# Каждая страница живёт парой RU/EN: русская на зеркале (MIRROR), английская в доме бренда (HUB),
+# у обеих по три hreflang-ссылки (ru, en и x-default на русский адрес): без них поисковик не свяжет версии.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. scripts/hosts.env
 
+# Режим: без аргумента — sitemap.xml зеркала (русские страницы на $MIRROR) в корень репозитория;
+# `hub` — sitemap дома бренда (английские страницы на $HUB) в stdout, его зовёт scripts/build-hub.py.
+# В sitemap одного сайта — только адреса этого сайта; пара на другом домене — через hreflang.
+MODE="${1:-mirror}"
 TODAY="$(TZ=Europe/Moscow date +%Y-%m-%d)"
 
-# Формат: ru-адрес<TAB>en-адрес<TAB>priority ru<TAB>priority en.
-# Добавлять новые страницы сюда же.
-PAGES=$'https://noirvpn.org/\thttps://noirvpn.org/en/\t1.0\t0.9\nhttps://noirvpn.org/belye-spiski/\thttps://noirvpn.org/en/whitelists/\t0.8\t0.7'
+# Формат: ru-путь<TAB>en-путь<TAB>priority ru<TAB>priority en. Добавлять новые страницы сюда же.
+PAGES=$'/\t/en/\t1.0\t0.9\n/belye-spiski/\t/en/whitelists/\t0.8\t0.7'
 
 # Один <url>: адрес страницы, пара ru/en для hreflang, priority.
 emit() {
@@ -39,15 +43,15 @@ emit() {
   echo '  </url>'
 }
 
-{
+build() {
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
   echo '        xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-  while IFS=$'\t' read -r ru en p_ru p_en; do
-    emit "$ru" "$ru" "$en" "$p_ru"
-    emit "$en" "$ru" "$en" "$p_en"
+  while IFS=$'\t' read -r rp ep p_ru p_en; do
+    local ru="https://${MIRROR}${rp}" en="https://${HUB}${ep}"
+    if [ "$MODE" = hub ]; then emit "$en" "$ru" "$en" "$p_en"; else emit "$ru" "$ru" "$en" "$p_ru"; fi
   done <<< "$PAGES"
   echo '</urlset>'
-} > sitemap.xml
+}
 
-echo "sitemap.xml -> lastmod ${TODAY}"
+if [ "$MODE" = hub ]; then build; else build > sitemap.xml; echo "sitemap.xml (${MIRROR}) -> lastmod ${TODAY}"; fi

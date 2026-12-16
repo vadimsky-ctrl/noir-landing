@@ -6,7 +6,7 @@
  * в одну строку и понять, какая из них привела платящих, было нельзя.
  *
  * Теперь метка собирается из UTM того захода, с которого человек пришёл:
- *   noirvpn.org/?utm_source=tg&utm_campaign=avgust  →  ?start=lp-tg-avgust
+ *   noirvpn.pro/?utm_source=tg&utm_campaign=avgust  →  ?start=lp-tg-avgust
  * Короткий вариант для ручных ссылок: ?c=blogger1   →  ?start=blogger1
  *
  * Метка живёт в sessionStorage: человек ходит между страницами лендинга, а UTM

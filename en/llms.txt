@@ -5,11 +5,11 @@
 > run through a Telegram bot or an account on the website (email login), and support is
 > in Telegram. Updated on 14 December 2026 together with the landing page; the app and
 > connection details are from 1 November 2026. This is the English version; the Russian original
-> lives at https://noirvpn.org/llms.txt
+> lives at https://noirvpn.pro/llms.txt
 
 ## Facts
 
-- Site: https://noirvpn.org/ (English: https://noirvpn.org/en/)
+- Site: https://noirvpn.org/en/ (Russian: https://noirvpn.pro/)
 - Bot and entry point: https://t.me/NoirVPN_bot
 - Account: on the website (the "Account" link in the footer), email login, no Telegram needed
 - Public channel with node status: https://t.me/noirvpn_status
