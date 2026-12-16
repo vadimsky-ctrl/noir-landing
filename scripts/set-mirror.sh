@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Смена русского зеркала, когда текущее внесли в реестр РКН: ./scripts/set-mirror.sh noirvpn.cc
+# Смена русского зеркала, когда текущее внесли в реестр РКН: ./scripts/set-mirror.sh <новый-домен>
 # Меняет домен зеркала во всех файлах сайта, CNAME и hosts.env, перегенерирует sitemap.xml.
-# Остальное — по README, «Смена зеркала» (DNS, счётчик s.<новый>, push, build-hub.py --push, стенд).
+# Остальное (DNS, счётчик s.<новый>, push, build-hub.py --push, проверка) — по внутренней базе знаний.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/hosts.env

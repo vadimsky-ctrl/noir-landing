@@ -19,13 +19,18 @@ DST = pathlib.Path(ARGS[0] if ARGS else os.path.expanduser("~/projects/noirvpn-o
 REPO = "https://github.com/vadimsky-ctrl/noirvpn-org.git"
 # Русская страница -> (путь на зеркале, английская пара на HUB). Новая страница — сюда и в gen-sitemap.sh.
 STUBS = {"index.html": ("/", "/en/"), "belye-spiski/index.html": ("/belye-spiski/", "/en/whitelists/")}
-SKIP = {".git", "scripts", "README.md", "CNAME", "sitemap.xml", "robots.txt"}
+SKIP = {".git", "scripts", "README.md", "CNAME", "sitemap.xml", "robots.txt", "_config.yml"}
 
 def git(*a, cwd=DST, **kw):
     return subprocess.run(["git", *a], cwd=cwd, check=True, text=True, **kw)
 
 if not (DST / ".git").exists():
     git("clone", "-q", REPO, str(DST), cwd=None)
+for key in ("user.name", "user.email"):   # глобального имени у бокса нет: берём у этого репозитория
+    if subprocess.run(["git", "config", key], cwd=DST, capture_output=True).returncode:
+        val = subprocess.run(["git", "config", key], cwd=SRC, capture_output=True, text=True).stdout.strip()
+        if val:
+            git("config", key, val)
 for p in DST.iterdir():
     if p.name != ".git":
         shutil.rmtree(p) if p.is_dir() else p.unlink()
@@ -53,6 +58,7 @@ for rel, (rp, ep) in STUBS.items():
 """, encoding="utf-8")
 
 (DST / "CNAME").write_text(HUB + "\n")
+(DST / "_config.yml").write_text("exclude:\n  - README.md\n")   # README в репозитории, не на сайте
 (DST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: https://{HUB}/sitemap.xml\n")
 (DST / "sitemap.xml").write_text(subprocess.run([str(SRC / "scripts/gen-sitemap.sh"), "hub"], check=True,
                                                 capture_output=True, text=True).stdout)
